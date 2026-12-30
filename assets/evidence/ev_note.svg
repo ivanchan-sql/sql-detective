@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" rx="22" fill="#e0f2fe"/>
+  <g transform="rotate(-6 100 100)">
+    <path d="M40 36 L160 36 L160 132 L140 144 L126 130 L108 150 L92 134 L72 152 L54 136 L40 146 Z" fill="#fffbeb" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>
+    <line x1="58" y1="66" x2="142" y2="66" stroke="#94a3b8" stroke-width="4"/>
+    <text x="100" y="96" font-family="Consolas,monospace" font-size="22" font-weight="900" fill="#dc2626" text-anchor="middle">SES-414-??</text>
+    <text x="100" y="122" font-family="Consolas,monospace" font-size="15" font-weight="800" fill="#1d4ed8" text-anchor="middle">LIKE '%414%'</text>
+  </g>
+  <circle cx="152" cy="148" r="24" fill="rgba(56,189,248,0.35)" stroke="#0f172a" stroke-width="5"/>
+  <line x1="169" y1="165" x2="184" y2="180" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+</svg>

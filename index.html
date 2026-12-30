@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>慈幼 SQL 偵探｜F.3 校園數據庫破案實戰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=3.5" />
+</head>
+<body>
+  <!-- Slim Game HUD Bar -->
+  <header class="hud-bar">
+    <div class="hud-inner">
+      <div class="hud-brand" id="hudHomeBtn" title="返回標題畫面">
+        <div class="hud-logo">🔍</div>
+        <div>
+          <div class="hud-title">慈幼 SQL 偵探</div>
+          <div class="hud-sub">慈幼英文學校 • 414 創科角 • <span class="js-ver-tag">Ver 3.4</span></div>
+        </div>
+      </div>
+      <div class="hud-controls">
+        <button class="hud-rank" id="hudRankBtn">🔍 見習探員 • 0 XP</button>
+        <button class="hud-pill" id="hudBgmBtn" title="試聽／切換 3 首偵探 BGM">🎵 BGM</button>
+        <button class="hud-pill" id="hudSfxBtn" title="開關音效">🔊</button>
+        <button class="hud-pill" id="hudThemeBtn" title="切換深色／柔和暖紙主題">🌙 深色</button>
+        <button class="hud-pill" id="hudHandbookBtn">📁 手冊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: CINEMATIC TITLE SCREEN ==================== -->
+  <section id="view-title" class="view-section active">
+    <div class="title-screen">
+      <img class="title-bg" src="assets/scenes/scene_frontgate.jpg" alt="慈幼英文學校正門" />
+      <div class="title-vignette"></div>
+      <div class="title-content">
+        <div class="title-badge">SALESIAN ENGLISH SCHOOL • F.3 ICT MYSTERY • <span class="js-ver-tag">Ver 3.4</span></div>
+        <h1 class="title-logo">慈幼 <span>SQL</span> 偵探</h1>
+        <p class="title-tagline">
+          414 創科角、食物部接連發生離奇事件——用 SQL 指令抽絲剝繭，跟住 Ivan Sir 同貓偵探 Miu Wa 找出唯一真相！
+        </p>
+
+        <div class="title-duo">
+          <div class="duo-card">
+            <img src="assets/characters/char_ivansir.jpg" alt="Ivan Sir (Slim 版)" />
+            <span>Ivan Sir (Slim 版)</span>
+          </div>
+          <div class="duo-card">
+            <img src="assets/characters/char_miuwa.jpg" alt="Miu Wa" />
+            <span>貓偵探 Miu Wa</span>
+          </div>
+        </div>
+
+        <div class="title-menu">
+          <button class="btn btn-gold btn-lg" id="btnTitleStory">▶ 開始查案（主線 5 案）</button>
+          <button class="btn btn-cyan" id="btnTitleRandom">🎲 懸案佈告板（無限隨機）</button>
+          <button class="btn btn-crimson" id="btnTitleOp">🎬 播放廣東話動漫片頭 OP (1:01)</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost" id="btnTitleHandbook" style="flex:1;">📁 偵探手冊</button>
+            <button class="btn btn-ghost" id="btnTitleBgm">🎵 試聽 BGM</button>
+          </div>
+        </div>
+
+        <div class="title-footer-stat" id="titleFooterStat">
+          尚未登記探員證 • 進度會自動儲存於此裝置
+        </div>
+      </div>
+      <div class="title-ver-corner"><span class="js-ver-tag">Ver 3.4</span></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: STORY CASE SELECT (Map + List Toggle) ==================== -->
+  <section id="view-story" class="view-section">
+    <div class="stage-wrap">
+      <div class="heading-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-ghost btn-sm" data-goto="title">⬅ 標題</button>
+          <h2>📖 主線案件檔案（中三 SQL 第 1–5 課）</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="btnStoryViewMap">🗺️ 慈幼校園地圖</button>
+            <button class="mode-btn" id="btnStoryViewList">📋 案件卡片</button>
+          </div>
+          <button class="btn btn-cyan btn-sm" data-goto="random">🎲 懸案佈告板</button>
+        </div>
+      </div>
+      <div id="campusMapWrap" class="campus-map"></div>
+      <div class="cases-grid" id="storyCasesGrid" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: RANDOM CASE BOARD ==================== -->
+  <section id="view-random" class="view-section">
+    <div class="stage-wrap">
+      <div class="heading-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-ghost btn-sm" data-goto="title">⬅ 標題</button>
+          <h2>🎲 無限隨機懸案佈告板</h2>
+        </div>
+        <span class="tag-chip tag-gold">6 大校園題材 × 4 級難度 × 真兇每次洗牌</span>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-body">
+          <h3 style="font-size:1rem;font-weight:900;margin-bottom:10px;">1️⃣ 選擇懸案難度</h3>
+          <div class="level-grid" id="randomLevelGrid">
+            <div class="level-card selected" data-level="1">
+              <h4>⭐ Lv.1 實習探員</h4>
+              <p>基礎 <code>SELECT / FROM / WHERE</code> 單條件鎖定目標</p>
+            </div>
+            <div class="level-card" data-level="2">
+              <h4>⭐⭐ Lv.2 正式探員</h4>
+              <p>複合條件 <code>WHERE + LIKE + BETWEEN + ORDER BY DESC</code></p>
+            </div>
+            <div class="level-card" data-level="3">
+              <h4>⭐⭐⭐ Lv.3 數據分析師</h4>
+              <p>分組統計 <code>GROUP BY + SUM / COUNT / AVG + ORDER BY DESC</code></p>
+            </div>
+            <div class="level-card" data-level="4">
+              <h4>👑 Lv.4 傳奇神探</h4>
+              <p>雙重連環推理！先 <code>GROUP BY + HAVING</code> 搵組別，再 <code>WHERE + LIKE</code> 捉真兇</p>
+            </div>
+          </div>
+
+          <h3 style="font-size:1rem;font-weight:900;margin-bottom:10px;">2️⃣ 開始抽案、3 分鐘極速挑戰 或 課堂種子碼</h3>
+          <div class="seed-bar">
+            <button class="btn btn-gold" id="btnLaunchRandomFresh">🎲 隨機抽取全新懸案</button>
+            <button class="btn btn-crimson" id="btnLaunchTimeAttack">⏱️ 3 分鐘極速限時挑戰！</button>
+            <span style="color:var(--text-muted);font-weight:800;">或</span>
+            <input id="inputSeedCode" class="input-dark" style="width:165px;text-transform:uppercase;" maxlength="12" placeholder="輸入種子碼 (如 3A01)" />
+            <button class="btn btn-cyan" id="btnLaunchRandomSeed">🏁 用種子碼開案</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px;">
+            💡 全班輸入同一個課堂種子碼（例如 <strong>3A01</strong>）同難度，就會生成一模一樣嘅隨機案件同步限時比賽！
+          </p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <h3 style="font-size:0.98rem;font-weight:900;margin-bottom:10px;">📂 收錄的 6 大校園懸案題材庫</h3>
+          <div class="cases-grid" id="randomTemplatesPreview" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 1: FULL-SCREEN VISUAL NOVEL STORY ==================== -->
+  <section id="view-vn" class="view-section">
+    <div class="vn-fullscreen" id="vnFullscreenStage">
+      <img class="vn-bg" id="vnBgImg" src="assets/scenes/scene_414.jpg" alt="案發現場" />
+      <div class="vn-vignette"></div>
+
+      <div class="vn-top-overlay">
+        <div class="vn-case-banner">
+          <small id="vnLessonTag">第 1 課</small>
+          <strong id="vnCaseTitle">案件標題</strong>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="hud-pill" id="btnVnBackList">⬅ 離開</button>
+          <button class="hud-pill" id="btnVnSkip" style="border-color:var(--gold);color:#fde68a;">略過劇情 ⏭</button>
+        </div>
+      </div>
+
+      <!-- Evidence Popup Card -->
+      <div class="vn-evidence-pop" id="vnEvidencePop">
+        <img id="vnEvidenceImg" src="assets/evidence/ev_usb.svg" alt="證物" />
+        <div>
+          <div style="font-size:0.72rem;font-weight:900;color:var(--gold);letter-spacing:1px;">🔍 獲得關鍵證物</div>
+          <div id="vnEvidenceName" style="font-size:1rem;font-weight:900;">金色神秘 USB</div>
+        </div>
+      </div>
+
+      <!-- SRW-Style Dual Portraits (Desktop Left/Right, Mobile Centered Active Speaker) + Dialogue Box -->
+      <div class="vn-stage-center">
+        <div class="vn-dual-portraits">
+          <div class="vn-char-slot slot-left" id="vnSlotLeft">
+            <img id="vnLeftImg" src="assets/characters/char_ivansir.jpg" alt="Ivan Sir (Slim 版)" />
+            <div class="vn-mood-badge" id="vnLeftMood">!</div>
+          </div>
+          <div class="vn-char-slot slot-right" id="vnSlotRight">
+            <img id="vnRightImg" src="assets/characters/char_miuwa.jpg" alt="Miu Wa" />
+            <div class="vn-mood-badge" id="vnRightMood">!</div>
+          </div>
+        </div>
+
+        <div class="vn-dialog-box" id="vnDialogBox">
+          <div class="vn-nameplate" id="vnSpeakerName">Ivan Sir（ICT 總探長）</div>
+          <div class="vn-dialog-text" id="vnDialogText"></div>
+          <div class="vn-dialog-footer">
+            <div class="vn-dots" id="vnDots"></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost btn-sm" id="btnVnPrev">◀ 上一句</button>
+              <button class="btn btn-gold btn-sm" id="btnVnNext">下一句 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 2: INVESTIGATION WORKBENCH ==================== -->
+  <section id="view-investigate" class="view-section">
+    <div class="stage-wrap">
+      <div class="heading-row" style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btnBackFromInv">⬅ 案件列表</button>
+          <span class="tag-chip" id="invLessonTag">第 1 課</span>
+          <h2 id="invCaseTitle" style="font-size:1.15rem;">案件標題</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="hp-bar-wrap" id="invHpWrap" title="偵探信譽血條（估錯人扣 1 格）">
+            <span>信譽</span>
+            <div class="hp-segments" id="invHpSegs"></div>
+          </div>
+          <span class="timer-pill" id="invTimeAttackPill" style="display:none;">⏱️ 03:00 • 🔥 ×0</span>
+          <span class="tag-chip tag-gold" id="invQueryCounter">已查詢：0 次</span>
+          <button class="btn btn-ghost btn-sm" id="btnNewSameLevel" style="display:none;">🔄 換另一宗隨機案</button>
+        </div>
+      </div>
+
+      <div class="investigate-grid">
+        <!-- LEFT: Compact Scene Recap (story collapsed to top-left!) + Clues + Go Accuse -->
+        <aside>
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="mini-scene-card">
+              <img id="invMiniSceneImg" src="assets/scenes/scene_414.jpg" alt="現場縮圖" />
+              <div class="mini-scene-overlay">
+                <span class="tag-chip tag-gold" id="invScenePill" style="align-self:flex-start;">📍 414 創科角</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button class="hud-pill" id="btnOpenHotspots" style="font-size:0.72rem;padding:4px 9px;border-color:var(--cyan);color:#bae6fd;">🔎 現場搜證 (0/3)</button>
+                  <button class="hud-pill" id="btnReplayStory" style="font-size:0.72rem;padding:4px 9px;">🎬 重溫劇情</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-body" style="padding:14px;">
+              <div class="evidence-mini clickable" id="invEvidenceCard" title="點擊打開 3D 證物檢視台（可 360° 旋轉及紫外光顯影）">
+                <img id="invEvidenceImg" src="assets/evidence/ev_usb.svg" alt="證物" />
+                <div style="flex:1;">
+                  <div style="font-size:0.7rem;font-weight:900;color:var(--gold);">EVIDENCE 證物 • 點擊 3D 檢視 🔄</div>
+                  <div id="invEvidenceName" style="font-size:0.92rem;font-weight:900;">金色神秘 USB</div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.9rem;">📋 調查線索</strong>
+                <button class="btn btn-ghost btn-sm" id="btnRevealHint">💡 睇提示</button>
+              </div>
+              <ul class="clue-list" id="invClueList"></ul>
+              <div class="hint-box" id="invHintBox" style="display:none;"></div>
+
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <button class="btn btn-ghost btn-sm" id="btnOpenTestimonies" style="flex:1;">🗣️ 盤問口供</button>
+                <button class="btn btn-crimson" id="btnGoAccuse" style="flex:1.4;">👉 去指證！</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact SQL Cheat Sheet -->
+          <div class="panel">
+            <div class="panel-body" style="padding:12px 14px;">
+              <details>
+                <summary style="font-weight:900;cursor:pointer;font-size:0.86rem;color:var(--gold);">📚 中三 SQL 速查筆記（第 1–5 課）</summary>
+                <div style="margin-top:8px;font-size:0.78rem;line-height:1.7;color:var(--text-muted);">
+                  <div><strong>第 1 課：</strong><code>SELECT 欄位 FROM 表</code> / <code>DISTINCT</code></div>
+                  <div><strong>第 2 課：</strong><code>WHERE 欄位 &gt;= 10</code>（<code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code>）</div>
+                  <div><strong>第 3 課：</strong><code>BETWEEN a AND b</code> / <code>IN (...)</code> / <code>LIKE '%字%'</code></div>
+                  <div><strong>第 4 課：</strong><code>AND / OR</code> ＋ <code>ORDER BY 欄位 ASC/DESC</code></div>
+                  <div><strong>第 5 課：</strong><code>GROUP BY</code> ＋ <code>COUNT/SUM/AVG/MAX/MIN</code> ＋ <code>HAVING</code></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT: Guided Structured SQL Clause Builder + Free Hand-Type Mode + Results -->
+        <section>
+          <div class="panel">
+            <div class="panel-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:1.02rem;">💻 SQL 查案終端</strong>
+                  <span class="tag-chip tag-gold" id="invTableTag">數據表：Room414_Log</span>
+                </div>
+                <div class="mode-toggle">
+                  <button class="mode-btn active" id="tabModeGuided">🧱 句式引導</button>
+                  <button class="mode-btn" id="tabModeCode">⌨️ 自由手打 (+XP)</button>
+                </div>
+              </div>
+
+              <!-- GUIDED CLAUSE BUILDER (Starts BLANK: SELECT -> Fields -> FROM -> Table -> Clauses!) -->
+              <div id="guidedBuilderWrap" class="clause-stack">
+                <!-- Step 1 & 2: SELECT + Fields -->
+                <div class="clause-row">
+                  <div class="clause-header">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="clause-kw kw-select">1. SELECT</span>
+                      <button type="button" class="btn btn-cyan btn-sm" id="btnAddSelect">＋ 加入 SELECT</button>
+                      <span id="selectStepHint" style="font-size:0.78rem;color:var(--text-muted);">先點擊「＋ 加入 SELECT」再揀欄位</span>
+                    </div>
+                    <label id="distinctToggleWrap" style="display:none;align-items:center;gap:5px;font-size:0.78rem;font-weight:800;cursor:pointer;color:var(--cyan);">
+                      <input type="checkbox" id="chkDistinct" /> DISTINCT（不重複）
+                    </label>
+                  </div>
+                  <div class="col-toggle-tray" id="guidedSelectCols" style="display:none;"></div>
+                </div>
+
+                <!-- Step 3: FROM + Table Picker -->
+                <div class="clause-row" id="clauseFromRow">
+                  <div class="clause-header">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="clause-kw kw-from">2. FROM</span>
+                      <button type="button" class="btn btn-gold btn-sm" id="btnAddFrom">＋ 加入 FROM</button>
+                      <span id="fromStepHint" style="font-size:0.78rem;color:var(--text-muted);">指定要查詢嘅數據表</span>
+                    </div>
+                  </div>
+                  <div class="col-toggle-tray" id="guidedFromTables" style="display:none;"></div>
+                </div>
+
+                <!-- Step 4: WHERE Row (Shown only when case unlocks WHERE) -->
+                <div class="clause-row" id="clauseWhereRow">
+                  <div class="clause-header">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="clause-kw kw-where">3. WHERE</span>
+                      <span style="font-size:0.78rem;color:var(--text-muted);">篩選條件（文字自動補引號）</span>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnAddWhereCond">＋ 加條件</button>
+                  </div>
+                  <div id="whereCondList"></div>
+                  <div id="whereQuickVals" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"></div>
+                </div>
+
+                <!-- Step 5: GROUP BY + Aggregate + HAVING Row -->
+                <div class="clause-row" id="clauseGroupRow">
+                  <div class="clause-header">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="clause-kw kw-group">4. GROUP BY &amp; 統計函數</span>
+                      <span style="font-size:0.78rem;color:var(--text-muted);">分組統計與 HAVING 條件</span>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:800;cursor:pointer;color:#34d399;">
+                      <input type="checkbox" id="chkUseGroup" /> 啟用分組統計
+                    </label>
+                  </div>
+                  <div id="groupControlsWrap" style="display:none;flex-direction:column;gap:8px;">
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                      <span style="font-size:0.8rem;font-weight:800;">按欄位分組：</span>
+                      <select id="selGroupCol" class="mini-select"></select>
+                      <span style="font-size:0.8rem;font-weight:800;">統計函數：</span>
+                      <select id="selAggFn" class="mini-select">
+                        <option value="SUM">SUM (總和)</option>
+                        <option value="COUNT">COUNT (數量)</option>
+                        <option value="AVG">AVG (平均)</option>
+                        <option value="MAX">MAX (最高)</option>
+                        <option value="MIN">MIN (最低)</option>
+                      </select>
+                      <select id="selAggCol" class="mini-select"></select>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                      <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:800;cursor:pointer;">
+                        <input type="checkbox" id="chkUseHaving" /> 加 HAVING 條件：
+                      </label>
+                      <select id="selHavingOp" class="mini-select">
+                        <option value=">">&gt;</option>
+                        <option value=">=">&gt;=</option>
+                        <option value="<">&lt;</option>
+                        <option value="<=">&lt;=</option>
+                        <option value="=">=</option>
+                      </select>
+                      <input id="inpHavingVal" class="mini-input" placeholder="如 250" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 6: ORDER BY Row -->
+                <div class="clause-row" id="clauseOrderRow">
+                  <div class="clause-header">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="clause-kw kw-order">5. ORDER BY</span>
+                      <span style="font-size:0.78rem;color:var(--text-muted);">結果排序</span>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:800;cursor:pointer;color:#fda4af;">
+                      <input type="checkbox" id="chkUseOrder" /> 啟用排序
+                    </label>
+                  </div>
+                  <div id="orderControlsWrap" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <select id="selOrderCol" class="mini-select"></select>
+                    <select id="selOrderDir" class="mini-select">
+                      <option value="DESC">DESC（由高至低）</option>
+                      <option value="ASC">ASC（由低至高）</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Live SQL Preview -->
+                <div>
+                  <div style="font-size:0.74rem;font-weight:800;color:var(--text-muted);margin-bottom:4px;">⚡ 即時組裝 SQL 語句：</div>
+                  <div class="sql-preview-box" id="guidedSqlPreview">（請先按「＋ 加入 SELECT」開始砌 SQL！）</div>
+                </div>
+              </div>
+
+              <!-- FREE HAND-TYPE CODE MODE -->
+              <div id="codeEditorWrap" style="display:none;">
+                <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                  <span style="font-size:0.76rem;color:var(--text-muted);font-weight:800;">點按插入關鍵字或欄位：</span>
+                  <div id="codeColQuickInsert" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+                </div>
+                <textarea id="sqlCodeInput" class="sql-code-editor" spellcheck="false" placeholder="由空白開始輸入 SQL，例如：SELECT 欄位 FROM 數據表;（Ctrl + Enter 執行）"></textarea>
+              </div>
+
+              <!-- Run Toolbar -->
+              <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+                <button class="btn btn-emerald" id="btnRunSql" style="flex:1;min-width:150px;">▶ 執行 SQL 查詢</button>
+                <button class="btn btn-ghost btn-sm" id="btnResetQuery">↺ 清空重砌</button>
+              </div>
+
+              <!-- Miu Wa Live Feedback -->
+              <div id="miuwaBar" class="miuwa-bar" style="display:none;">
+                <img id="miuwaBarImg" src="assets/characters/char_miuwa.jpg" alt="Miu Wa" />
+                <div id="miuwaBarText"></div>
+              </div>
+
+              <!-- Query Results Table -->
+              <div id="resultMeta" style="margin-top:10px;font-size:0.8rem;font-weight:800;color:var(--text-muted);display:none;"></div>
+              <div class="table-wrap" id="resultTableWrap" style="display:none;">
+                <table class="result-table" id="resultTable"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 3: DEDICATED ACCUSATION / CONFRONTATION ==================== -->
+  <section id="view-accuse" class="view-section">
+    <div class="stage-wrap accuse-stage">
+      <div class="heading-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-ghost btn-sm" id="btnBackToInv">⬅ 返回 SQL 查案</button>
+          <h2>🚨 嫌疑人對質現場</h2>
+        </div>
+        <span class="tag-chip tag-gold" id="accuseCaseTag">案件</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <p style="font-size:0.9rem;color:var(--text-muted);">
+            根據你喺數據庫查出嚟嘅證據，點選以下其中一位嫌疑人，再大聲指證佢！
+          </p>
+
+          <div class="suspects-grid" id="accuseSuspectsGrid"></div>
+
+          <div id="selectedSuspectSpotlight" style="display:none;background:var(--bg-input);border:1.5px solid var(--border-strong);border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+            <div style="font-size:0.82rem;color:var(--gold);font-weight:900;">已鎖定嫌疑人檔案</div>
+            <div id="spotlightBio" style="font-size:0.9rem;margin-top:4px;"></div>
+          </div>
+
+          <div id="accuseErrBox" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,0.16);border:1.5px solid var(--crimson);color:#fecaca;font-size:0.88rem;font-weight:800;"></div>
+
+          <button class="btn btn-crimson btn-lg" id="btnAccuseConfirm" style="width:100%;font-size:1.15rem;letter-spacing:2px;">
+            👉 係你啦！
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 5: DETECTIVE HANDBOOK (ARCHIVE + CERT + SAVE) ==================== -->
+  <section id="view-handbook" class="view-section">
+    <div class="stage-wrap">
+      <div class="heading-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-ghost btn-sm" data-goto="title">⬅ 標題</button>
+          <h2>📁 偵探手冊：徽章・存檔・榮譽證書</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btnTeacherMode">🔧 老師模式</button>
+          <button class="btn btn-gold" id="btnDownloadCert">📜 下載燙金破案證書 PNG</button>
+        </div>
+      </div>
+
+      <!-- TEACHER MODE PANEL (PIN Protected: Default 414) -->
+      <div class="panel teacher-panel" id="teacherModePanel" style="display:none;margin-bottom:16px;border-color:#a855f7;">
+        <div class="panel-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <span class="tag-chip" style="background:rgba(168,85,247,0.22);color:#d8b4fe;border-color:#a855f7;">🔧 老師模式已啟用（<span class="js-ver-tag">Ver 3.4</span> • 密碼可於 js/config.js 修改）</span>
+              <h3 style="font-size:1.05rem;margin-top:4px;">一鍵檢查全徽章、燙金證書、3D 特效與全部案件</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnExitTeacher">✕ 退出並還原學生存檔</button>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn btn-gold btn-sm" id="btnTeacherUnlockAll">🏆 一鍵全開 10 枚徽章 ＋ 5 案 S 級</button>
+            <button class="btn btn-crimson btn-sm" id="btnTeacherClearBadges">🗑️ 一鍵清空徽章測試</button>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:800;color:var(--text-muted);margin-bottom:6px;">🎛️ 逐枚開關徽章（即時更新右方燙金證書 &amp; 下方 3D 勳章）：</div>
+          <div id="teacherBadgeToggles" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+
+          <div style="font-size:0.8rem;font-weight:800;color:var(--text-muted);margin-bottom:6px;">📖 快捷跳轉案件（附標準參考 SQL）：</div>
+          <div id="teacherQuickCases" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="handbook-grid">
+        <!-- Profile & Save Transfer -->
+        <div class="panel">
+          <div class="panel-body">
+            <h3 style="font-size:1rem;font-weight:900;margin-bottom:10px;">🏅 探員證資料</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="hbStuName" class="input-dark" style="flex:1;min-width:120px;" maxlength="16" placeholder="姓名 / 花名" />
+              <select id="hbStuClass" class="input-dark">
+                <option value="3A">3A</option>
+                <option value="3B">3B</option>
+                <option value="3C">3C</option>
+                <option value="3D">3D</option>
+                <option value="Other">其他</option>
+              </select>
+              <input id="hbStuNo" class="input-dark" style="width:82px;" maxlength="4" placeholder="學號" />
+            </div>
+
+            <h3 style="font-size:1rem;font-weight:900;margin-bottom:6px;">💾 跨裝置存檔／還原進度</h3>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+              本機已自動存檔；喺電腦室同手機之間轉移進度，可複製<strong>存檔碼</strong>、<strong>免登入連結</strong>或下載 <code>.json</code>！
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <button class="btn btn-cyan btn-sm" id="btnGenSaveCode">🔑 產生存檔碼</button>
+              <button class="btn btn-ghost btn-sm" id="btnCopySaveLink">🔗 複製跨機連結</button>
+              <button class="btn btn-ghost btn-sm" id="btnExportJson">⬇️ 匯出 .json</button>
+              <label class="btn btn-ghost btn-sm" style="margin:0;">
+                ⬆️ 匯入 .json
+                <input type="file" id="inputImportJson" accept=".json" style="display:none;" />
+              </label>
+            </div>
+            <textarea id="saveCodeBox" class="input-dark" style="width:100%;font-family:Consolas,monospace;font-size:0.76rem;" rows="3" placeholder="撳「產生存檔碼」會喺度顯示；或者貼入舊存檔碼按「還原進度」..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn btn-emerald btn-sm" id="btnRestoreSaveCode">📥 還原進度</button>
+              <button class="btn btn-crimson btn-sm" id="btnResetAll" style="margin-left:auto;">⚠️ 重置全部進度</button>
+            </div>
+            <div id="saveStatusMsg" style="margin-top:8px;font-size:0.82rem;font-weight:800;color:var(--emerald);"></div>
+          </div>
+        </div>
+
+        <!-- Dark-Gold Foil Certificate Preview -->
+        <div class="panel">
+          <div class="panel-body">
+            <h3 style="font-size:1rem;font-weight:900;margin-bottom:6px;">📜 深色燙金榮譽證書預覽（含全部徽章牆）</h3>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+              印有 Ivan Sir、Miu Wa 頭像、總評勳章、10 枚徽章牆及 SQL 技能，可直接上載 Google Classroom！
+            </p>
+            <div class="cert-3d-frame">
+              <img id="certPreviewImg" alt="榮譽證書預覽" style="border:2px solid var(--gold);border-radius:12px;width:100%;background:#070c18;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SQL Skill Constellation Tree -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-body">
+          <h3 style="font-size:1rem;font-weight:900;margin-bottom:6px;">✨ 中三 SQL 技能星座樹（點亮全 5 課！）</h3>
+          <div class="skill-tree" id="skillTreeWrap"></div>
+        </div>
+      </div>
+
+      <!-- Badges Showcase -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <h3 style="font-size:1rem;font-weight:900;">🏆 偵探榮譽勳章（<span id="hbBadgeCount">0/10</span>）</h3>
+            <span style="font-size:0.78rem;color:var(--gold);font-weight:800;">✨ 點擊任何已解鎖勳章可打開 3D 立體鑑賞！</span>
+          </div>
+          <div class="badges-grid" id="archiveBadgesGrid"></div>
+        </div>
+      </div>
+
+      <!-- Case History -->
+      <div class="panel">
+        <div class="panel-body">
+          <h3 style="font-size:1rem;font-weight:900;margin-bottom:10px;">📂 已破解案件檔案庫</h3>
+          <div class="history-list" id="archiveHistoryList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DRAMATIC ACCUSATION CUT-IN OVERLAY (Correct vs Wrong!) ==================== -->
+  <div class="cutin-overlay" id="cutinOverlay">
+    <div class="cutin-beam"></div>
+    <div class="cutin-banner" id="cutinBanner">
+      <div class="cutin-art-wrap" id="cutinArtWrap">
+        <img id="cutinImg1" src="assets/characters/char_ivansir.jpg" alt="神探切鏡" />
+        <img id="cutinImg2" src="assets/characters/char_miuwa.jpg" alt="拍檔切鏡" style="display:none;" />
+      </div>
+      <div class="cutin-text-wrap">
+        <div class="cutin-sub" id="cutinSub">TRUTH REVEALED • 真相只有一個</div>
+        <div class="cutin-shout" id="cutinShout">兇手就係你！</div>
+        <div class="cutin-target" id="cutinTarget"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONBOARDING VN MODAL (First Play) ==================== -->
+  <div class="modal-backdrop" id="onboardingModal">
+    <div class="modal-card">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
+        <img src="assets/characters/char_ivansir.jpg" alt="Ivan Sir (Slim 版)" style="width:74px;height:74px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;" />
+        <div>
+          <span class="tag-chip tag-gold">Ivan Sir (Slim 版) • ICT 總探長</span>
+          <h3 style="font-size:1.15rem;margin-top:4px;">歡迎加入 414 創科角 SQL 偵探局！</h3>
+        </div>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+        出發查案之前，先登記你嘅<strong>慈幼見習探員證</strong>（之後會印喺你嘅燙金破案證書上！）：
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+        <input id="obName" class="input-dark" maxlength="16" placeholder="你嘅名字或花名（例如：小明）" />
+        <div style="display:flex;gap:8px;">
+          <select id="obClass" class="input-dark" style="flex:1;">
+            <option value="3A">3A 班</option>
+            <option value="3B">3B 班</option>
+            <option value="3C">3C 班</option>
+            <option value="3D">3D 班</option>
+            <option value="Other">其他班別</option>
+          </select>
+          <input id="obNo" class="input-dark" style="width:110px;" maxlength="4" placeholder="學號 (選填)" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-gold" id="btnObConfirm" style="flex:1;">🏅 領取探員證並開始！</button>
+        <button class="btn btn-ghost btn-sm" id="btnObSkip">略過</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VICTORY MODAL ==================== -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal-card">
+      <div style="text-align:center;">
+        <div class="rank-hero rank-S" id="modalRankCircle">S</div>
+        <h2 style="font-size:1.45rem;font-weight:900;" id="modalTitle">🎉 CASE CLOSED！破案成功！</h2>
+        <div style="font-size:0.88rem;font-weight:800;color:var(--gold);margin-top:4px;" id="modalXpLine">+140 XP</div>
+      </div>
+
+      <div style="margin:14px 0;background:var(--bg-input);border:1.5px solid var(--border-strong);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;">
+        <img id="modalCulpritImg" src="" alt="真兇" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2.5px solid var(--gold);flex-shrink:0;" />
+        <div id="modalEndingText" style="font-size:0.86rem;line-height:1.6;"></div>
+      </div>
+
+      <div id="modalNewBadges" style="display:none;margin-bottom:12px;background:rgba(245,184,65,0.16);border:1.5px solid var(--gold);border-radius:10px;padding:10px;font-size:0.84rem;font-weight:800;color:#fde68a;"></div>
+
+      <div style="background:var(--bg-input);border-radius:10px;padding:10px;font-size:0.78rem;margin-bottom:14px;">
+        <strong style="color:var(--text-muted);">💡 參考標準 SQL 寫法：</strong>
+        <div id="modalSampleSql" style="font-family:Consolas,monospace;color:var(--cyan);font-weight:800;margin-top:4px;word-break:break-all;"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-gold" id="modalBtnNext" style="flex:1;">下一關 / 接新懸案 ▶</button>
+        <button class="btn btn-cyan" id="modalBtnCert">📜 睇燙金證書</button>
+        <button class="btn btn-ghost" id="modalBtnClose">留喺呢頁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REAL 3D WEBGL EVIDENCE INSPECTOR MODAL ==================== -->
+  <div class="modal-backdrop" id="evidence3dModal">
+    <div class="modal-card ev3d-modal-card" style="max-width:560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="text-align:left;">
+          <span class="tag-chip tag-gold" id="ev3dCode">3D FORENSIC LAB</span>
+          <h3 id="ev3dTitle" style="font-size:1.08rem;margin-top:3px;">3D 證物檢視台</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnEv3dClose">✕ 關閉</button>
+      </div>
+
+      <div class="ev3d-webgl-stage" id="ev3dWebglStage"></div>
+
+      <div id="ev3dDiscovery" class="ev3d-discovery-box">
+        👆 拖曳可 360° 旋轉實物（滾輪可縮放），點擊下方按鈕進行鑑證操作！
+      </div>
+
+      <div id="ev3dActions" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D HONOR BADGE MEDALLION SHOWCASE MODAL ==================== -->
+  <div class="modal-backdrop" id="badge3dModal">
+    <div class="modal-card ev3d-modal-card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="tag-chip tag-gold" id="badge3dTier">✨ 3D 榮譽勳章鑑賞</span>
+        <button class="btn btn-ghost btn-sm" id="btnBadge3dClose">✕ 關閉</button>
+      </div>
+      <div class="ev3d-webgl-stage" id="badge3dStage" style="height:290px;"></div>
+      <h3 id="badge3dName" style="font-size:1.25rem;font-weight:900;color:var(--gold-bright);">徽章名稱</h3>
+      <p id="badge3dDesc" style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">解鎖條件</p>
+      <p style="font-size:0.74rem;color:var(--cyan);margin-top:8px;">👆 用滑鼠或手指可 360° 旋轉鑑賞立體勳章正反兩面</p>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER PIN MODAL ==================== -->
+  <div class="modal-backdrop" id="teacherPinModal">
+    <div class="modal-card" style="max-width:380px;text-align:center;">
+      <span class="tag-chip" style="background:rgba(168,85,247,0.22);color:#d8b4fe;border-color:#a855f7;">🔧 老師檢查模式</span>
+      <h3 style="font-size:1.15rem;margin:10px 0 6px;">輸入老師通行密碼</h3>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">（預設密碼為 414，可於 js/config.js 自訂）</p>
+      <input id="inpTeacherPin" class="input-dark" type="password" inputmode="numeric" maxlength="12" placeholder="輸入密碼..." style="width:100%;text-align:center;font-size:1.1rem;letter-spacing:4px;" />
+      <div id="teacherPinErr" style="display:none;color:#fca5a5;font-size:0.8rem;font-weight:800;margin-top:8px;">❌ 密碼錯誤，請再試！</div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-gold" id="btnTeacherPinOk" style="flex:1;">🔓 解鎖老師模式</button>
+        <button class="btn btn-ghost btn-sm" id="btnTeacherPinCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AAA OVERLAYS & MODALS ==================== -->
+  <!-- Case Title Card Intro -->
+  <div class="case-intro-overlay" id="caseIntroOverlay">
+    <img class="case-intro-bg" id="introBgImg" src="assets/scenes/scene_414.jpg" alt="案件片頭" />
+    <div class="case-intro-slash">
+      <div class="case-intro-code" id="introCaseCode">CASE 01</div>
+      <div class="case-intro-title" id="introCaseTitle">案件標題</div>
+      <div id="introSceneLabel" style="font-size:0.9rem;color:#e2e8f0;font-weight:800;">📍 414 創科角</div>
+      <div style="font-size:0.72rem;color:#94a3b8;margin-top:8px;">（點擊任意處即時跳過）</div>
+    </div>
+  </div>
+
+  <!-- Steam/PS Trophy Unlock Toast Stack -->
+  <div class="trophy-toast-stack" id="trophyToastStack"></div>
+
+  <!-- BGM Audition Player Modal -->
+  <div class="modal-backdrop" id="bgmModal">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="tag-chip tag-gold">🎵 偵探原聲帶 BGM 試聽台</span>
+        <button class="btn btn-ghost btn-sm" id="btnBgmClose">✕ 關閉</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
+        全原創 Web Audio 合成偵探配樂，開啟後會隨場景自動切換情緒！點擊即刻試聽 3 首主題曲：
+      </p>
+      <div id="bgmTracksList"></div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:0.82rem;font-weight:800;">🔊 音量</span>
+        <input id="bgmVolumeSlider" type="range" min="0" max="0.65" step="0.05" value="0.28" style="flex:1;" />
+        <button class="btn btn-crimson btn-sm" id="btnBgmStop">⏹ 靜音停止</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crime Scene Point-and-Click Hotspot Modal -->
+  <div class="modal-backdrop" id="hotspotModal">
+    <div class="modal-card" style="max-width:640px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="tag-chip tag-gold" id="hotspotProgressTag">🔎 實景搜證：已搵到 0 / 3 個線索點</span>
+        <button class="btn btn-ghost btn-sm" id="btnHotspotClose">✕ 返回查案</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;">
+        點擊場景入面閃動嘅 <strong>「?」發光熱點</strong> 搜查案發現場，搵齊全部 3 處可獲 +30 搜證 XP！
+      </p>
+      <div class="hotspot-stage" id="hotspotStage">
+        <img id="hotspotSceneImg" src="assets/scenes/scene_414.jpg" alt="現場搜證" />
+      </div>
+      <div id="hotspotNoteBox" class="ev3d-discovery-box">👆 點擊圖上嘅金色發光熱點開始現場搜證！</div>
+    </div>
+  </div>
+
+  <!-- Suspect Testimonies Modal -->
+  <div class="modal-backdrop" id="testimonyModal">
+    <div class="modal-card" style="max-width:580px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="tag-chip tag-gold">🗣️ 嫌疑人現場口供紀錄（捉出講大話嗰個！）</span>
+        <button class="btn btn-ghost btn-sm" id="btnTestimonyClose">✕ 關閉</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+        其中一位同學嘅口供同數據庫紀錄有明顯矛盾——用 SQL 查出證據踢爆佢！
+      </p>
+      <div id="testimonyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Culprit Breakdown & SQL Evidence Finisher Modal -->
+  <div class="modal-backdrop" id="breakdownModal">
+    <div class="modal-card breakdown-sweat" style="max-width:540px;text-align:center;">
+      <span class="tag-chip" style="background:rgba(239,68,68,0.22);color:#fca5a5;border-color:#ef4444;">⚡ 嫌疑人慌張反駁！</span>
+      <div style="display:flex;gap:14px;align-items:center;text-align:left;margin:14px 0;background:var(--bg-input);border:1.5px solid var(--crimson);border-radius:12px;padding:12px;">
+        <img id="bdCulpritImg" src="" alt="嫌疑人" style="width:78px;height:78px;border-radius:50%;border:3px solid var(--crimson);object-fit:cover;flex-shrink:0;" />
+        <div>
+          <strong id="bdCulpritName" style="color:#fca5a5;font-size:0.98rem;">嫌疑人</strong>
+          <div id="bdProtestLine" style="font-size:0.88rem;margin-top:4px;line-height:1.55;">「點可能！你有咩證據證明係我？！」</div>
+        </div>
+      </div>
+      <div style="background:#060b16;border:1.5px solid var(--cyan);border-radius:10px;padding:10px;text-align:left;margin-bottom:14px;">
+        <div style="font-size:0.72rem;color:var(--gold);font-weight:900;">💾 準備甩出你嘅 SQL 決定性證據：</div>
+        <div id="bdStudentSql" style="font-family:Consolas,monospace;font-size:0.82rem;color:var(--cyan);margin-top:4px;word-break:break-all;"></div>
+      </div>
+      <button class="btn btn-gold btn-lg" id="btnSlamEvidence" style="width:100%;">⚡ 甩出 SQL 證據絕殺！CASE CLOSED！</button>
+    </div>
+  </div>
+
+  <!-- 61-Second Full TV-Size 2.5D Anime Opening (OP) Overlay -->
+  <div class="op-overlay" id="opOverlay">
+    <img class="op-bg" id="opBgImg" src="assets/scenes/scene_frontgate.jpg" alt="片頭動畫" />
+    <div class="op-speedlines" id="opSpeedlines"></div>
+    <div class="op-flash-layer" id="opFlashLayer"></div>
+    <div class="op-code-rain" id="opCodeRain">
+      <div class="op-code-scroll">
+        <div>&gt; CONNECTING SALESIAN_414_DB ... [OK]</div>
+        <div>&gt; DECRYPTING CASE_FILES (F.3 ICT MYSTERY)...</div>
+        <div>SELECT Name, Zone FROM Room414_Log WHERE Action = 'Take_USB';</div>
+        <div>SELECT DISTINCT Class FROM Gate_Access WHERE CardCode LIKE '%414%';</div>
+        <div>SELECT Class, SUM(Amount) FROM Campus_Spend GROUP BY Class HAVING SUM(Amount) &gt; 250 ORDER BY SUM(Amount) DESC;</div>
+        <div>SELECT Name, MAX(Score), AVG(Score) FROM ICT_Scores WHERE Club IN ('ICT', 'Robotics') AND Hour &gt;= 16;</div>
+        <div>&gt; SCANNING CANTEEN_RECEIPT_TABLE ... [ANOMALY DETECTED]</div>
+        <div>SELECT SuspectID, Name FROM Students WHERE Alibi = 'FALSE' ORDER BY SuspectID ASC;</div>
+        <div>&gt; 414 INNOVATION CORNER ARCHIVE UNLOCKED [STATUS: READY]</div>
+        <div>SELECT Name, Zone FROM Room414_Log WHERE Action = 'Take_USB';</div>
+        <div>SELECT DISTINCT Class FROM Gate_Access WHERE CardCode LIKE '%414%';</div>
+        <div>SELECT Class, SUM(Amount) FROM Campus_Spend GROUP BY Class HAVING SUM(Amount) &gt; 250 ORDER BY SUM(Amount) DESC;</div>
+      </div>
+    </div>
+    <div class="op-top-bar">
+      <span class="tag-chip tag-gold" id="opAudioHint">🎵 載入廣東話主題曲...</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span id="opTimeLabel" style="font-family:Consolas,monospace;font-size:0.82rem;color:#cbd5e1;">00:00 / 01:01</span>
+        <button class="btn btn-cyan btn-sm" id="btnOpPlayPause">⏸ 暫停</button>
+        <button class="btn btn-gold btn-sm" id="btnOpSkip">略過 OP ⏭</button>
+      </div>
+    </div>
+    <div class="op-center">
+      <div class="op-logo-banner" id="opLogoBanner" style="display:none;">
+        <h2>慈幼 SQL 偵探</h2>
+      </div>
+      <div class="op-chars-wrap" id="opCharsWrap"></div>
+    </div>
+    <div class="op-bottom-bar">
+      <div class="op-kicker" id="opKicker">SALESIAN ENGLISH SCHOOL</div>
+      <div class="op-lyric" id="opLyric">放學鐘聲響起　天橋下暗湧浮現</div>
+      <div class="op-sub" id="opSub">慈幼英文學校 • F.3 數據庫破案實戰</div>
+      <div class="op-progress-track"><div class="op-progress-fill" id="opProgressFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/three.min.js?v=3.5"></script>
+  <script src="js/config.js?v=3.5"></script>
+  <script src="js/sfx.js?v=3.5"></script>
+  <script src="js/bgm.js?v=3.5"></script>
+  <script src="js/aaa-fx.js?v=3.5"></script>
+  <script src="js/op-player.js?v=3.5"></script>
+  <script src="js/fx3d.js?v=3.5"></script>
+  <script src="js/evidence3d.js?v=3.5"></script>
+  <script src="js/sql-engine.js?v=3.5"></script>
+  <script src="js/story-cases.js?v=3.5"></script>
+  <script src="js/random-cases.js?v=3.5"></script>
+  <script src="js/storage.js?v=3.5"></script>
+  <script src="js/app.js?v=3.5"></script>
+</body>
+</html>

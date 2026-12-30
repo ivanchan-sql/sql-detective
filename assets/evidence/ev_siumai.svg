@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" rx="22" fill="#fef3c7"/>
+  <circle cx="100" cy="100" r="78" fill="#fde68a"/>
+  <line x1="42" y1="158" x2="156" y2="44" stroke="#92400e" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="76" cy="124" r="24" fill="#facc15" stroke="#0f172a" stroke-width="4.5"/>
+  <circle cx="72" cy="118" r="5" fill="#ea580c"/>
+  <circle cx="106" cy="94" r="24" fill="#facc15" stroke="#0f172a" stroke-width="4.5"/>
+  <circle cx="102" cy="88" r="5" fill="#ea580c"/>
+  <circle cx="134" cy="66" r="24" fill="#fbbf24" stroke="#0f172a" stroke-width="4.5"/>
+  <circle cx="130" cy="60" r="5" fill="#ea580c"/>
+  <rect x="116" y="132" width="66" height="46" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+  <text x="149" y="160" font-family="Consolas,monospace" font-size="16" font-weight="900" fill="#dc2626" text-anchor="middle">$36</text>
+</svg>
