@@ -2130,6 +2130,195 @@ body.theme-paper .miuwa-bar.err { color: #991b1b; }
   animation-play-state: paused !important;
 }
 
+/* Ambient blurred backdrop (used in Vertical Mobile Portrait PV mode) */
+.op-bg-ambient {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.36) saturate(1.45);
+  transform: scale(1.18);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Desktop Landscape default: full-bleed widescreen stage */
+.op-stage-box {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.op-stage-badge,
+.op-portrait-header {
+  display: none;
+}
+
+.op-top-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ===== Dedicated Vertical Phone Anime PV Mode (auto on portrait phones, or toggleable on PC!) ===== */
+.op-overlay.is-portrait .op-bg-ambient {
+  display: block;
+}
+
+.op-overlay.is-portrait .op-top-bar {
+  padding: 12px 14px 6px;
+  gap: 6px;
+}
+
+.op-overlay.is-portrait #opAudioHint {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  max-width: 100%;
+}
+
+.op-overlay.is-portrait .op-center {
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+}
+
+.op-overlay.is-portrait .op-portrait-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  z-index: 6;
+  min-height: 44px;
+  justify-content: flex-end;
+}
+
+.op-overlay.is-portrait .op-stage-box {
+  position: relative;
+  inset: auto;
+  z-index: 5;
+  width: min(94vw, 440px);
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.32);
+  background: #050a14;
+  flex-shrink: 0;
+}
+
+.op-overlay.is-portrait.is-chorus .op-stage-box,
+.op-overlay.is-portrait.is-conan-flash .op-stage-box {
+  border-color: var(--cyan);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.85), 0 0 38px rgba(56, 189, 248, 0.65);
+}
+
+.op-overlay.is-portrait .op-stage-badge {
+  display: block;
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 4;
+  font-family: Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: rgba(254, 240, 138, 0.92);
+  background: rgba(6, 11, 22, 0.72);
+  border: 1px solid rgba(245, 184, 65, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Inside the 16:9 mobile cinema strip: gentle zoom ONLY (1.0 -> 1.05) so ZERO faces/edges ever crop! */
+.op-overlay.is-portrait .op-bg {
+  object-fit: cover;
+  object-position: center;
+}
+
+.op-overlay.is-portrait .op-bg.cam-zoom-in,
+.op-overlay.is-portrait .op-bg.cam-zoom-out,
+.op-overlay.is-portrait .op-bg.cam-pan-right,
+.op-overlay.is-portrait .op-bg.cam-pan-left,
+.op-overlay.is-portrait .op-bg.cam-hero-slash,
+.op-overlay.is-portrait .op-bg.cam-chorus-impact,
+.op-overlay.is-portrait .op-bg.cam-finale {
+  animation: opPortraitBreath 8s ease-out forwards;
+}
+
+@keyframes opPortraitBreath {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.05); }
+}
+
+/* Hide extra desktop chars container in portrait unless needed; Conan cut-in renders right inside the 16:9 frame! */
+.op-overlay.is-portrait .op-chars-wrap {
+  min-height: 0;
+  gap: 8px;
+}
+
+.op-overlay.is-portrait .op-sql-burst {
+  font-size: clamp(1.3rem, 6.2vw, 2.0rem);
+  padding: 4px 16px;
+  letter-spacing: 3px;
+}
+
+.op-overlay.is-portrait .op-intro-slate h3 {
+  font-size: clamp(1.15rem, 5.2vw, 1.55rem);
+  letter-spacing: 3px;
+}
+
+.op-overlay.is-portrait .op-intro-slate-badge {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.op-overlay.is-portrait .op-logo-banner {
+  padding: 6px 20px;
+  margin-bottom: 2px;
+}
+
+.op-overlay.is-portrait .op-logo-banner h2 {
+  font-size: clamp(1.25rem, 5.5vw, 1.7rem);
+  letter-spacing: 3px;
+}
+
+.op-overlay.is-portrait .op-bottom-bar {
+  padding: 12px 16px 22px;
+  background: linear-gradient(0deg, rgba(4, 8, 18, 0.94) 55%, transparent 100%);
+}
+
+.op-overlay.is-portrait .op-lyric {
+  font-size: clamp(1.08rem, 4.6vw, 1.48rem);
+  line-height: 1.4;
+}
+
+.op-overlay.is-portrait .op-lyric.title-reveal {
+  font-size: clamp(1.5rem, 6.8vw, 2.15rem);
+  letter-spacing: 4px;
+}
+
+.op-overlay.is-portrait .op-sub {
+  font-size: 0.78rem;
+  margin-bottom: 12px;
+}
+
+.op-overlay.is-portrait .op-progress-track {
+  height: 10px;
+}
+
+.op-overlay.is-portrait .op-cutin-hero img {
+  width: min(94vw, 440px);
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+}
+
 .op-bg {
   position: absolute;
   inset: 0;

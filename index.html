@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=3.5" />
+  <link rel="stylesheet" href="css/style.css?v=3.6" />
 </head>
 <body>
   <!-- Slim Game HUD Bar -->
@@ -801,9 +801,9 @@
     </div>
   </div>
 
-  <!-- 61-Second Full TV-Size 2.5D Anime Opening (OP) Overlay -->
+  <!-- 61-Second Full TV-Size 2.5D Anime Opening (OP) Overlay (Desktop Widescreen + Mobile Vertical PV) -->
   <div class="op-overlay" id="opOverlay">
-    <img class="op-bg" id="opBgImg" src="assets/scenes/scene_frontgate.jpg" alt="片頭動畫" />
+    <img class="op-bg-ambient" id="opBgAmbient" src="assets/scenes/scene_frontgate.jpg" alt="" />
     <div class="op-speedlines" id="opSpeedlines"></div>
     <div class="op-flash-layer" id="opFlashLayer"></div>
     <div class="op-code-rain" id="opCodeRain">
@@ -824,15 +824,21 @@
     </div>
     <div class="op-top-bar">
       <span class="tag-chip tag-gold" id="opAudioHint">🎵 載入廣東話主題曲...</span>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="op-top-actions">
         <span id="opTimeLabel" style="font-family:Consolas,monospace;font-size:0.82rem;color:#cbd5e1;">00:00 / 01:01</span>
+        <button class="btn btn-ghost btn-sm" id="btnOpLayoutMode" title="切換手機直屏／電腦寬屏 OP 預覽">📱 直屏</button>
         <button class="btn btn-cyan btn-sm" id="btnOpPlayPause">⏸ 暫停</button>
-        <button class="btn btn-gold btn-sm" id="btnOpSkip">略過 OP ⏭</button>
+        <button class="btn btn-gold btn-sm" id="btnOpSkip">略過 ⏭</button>
       </div>
     </div>
     <div class="op-center">
       <div class="op-logo-banner" id="opLogoBanner" style="display:none;">
         <h2>慈幼 SQL 偵探</h2>
+      </div>
+      <div class="op-portrait-header" id="opPortraitHeader"></div>
+      <div class="op-stage-box" id="opStageBox">
+        <img class="op-bg" id="opBgImg" src="assets/scenes/scene_frontgate.jpg" alt="片頭動畫" />
+        <div class="op-stage-badge" id="opStageBadge">SALESIAN SQL DETECTIVE • OP</div>
       </div>
       <div class="op-chars-wrap" id="opCharsWrap"></div>
     </div>
@@ -845,18 +851,18 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/three.min.js?v=3.5"></script>
-  <script src="js/config.js?v=3.5"></script>
-  <script src="js/sfx.js?v=3.5"></script>
-  <script src="js/bgm.js?v=3.5"></script>
-  <script src="js/aaa-fx.js?v=3.5"></script>
-  <script src="js/op-player.js?v=3.5"></script>
-  <script src="js/fx3d.js?v=3.5"></script>
-  <script src="js/evidence3d.js?v=3.5"></script>
-  <script src="js/sql-engine.js?v=3.5"></script>
-  <script src="js/story-cases.js?v=3.5"></script>
-  <script src="js/random-cases.js?v=3.5"></script>
-  <script src="js/storage.js?v=3.5"></script>
-  <script src="js/app.js?v=3.5"></script>
+  <script src="js/three.min.js?v=3.6"></script>
+  <script src="js/config.js?v=3.6"></script>
+  <script src="js/sfx.js?v=3.6"></script>
+  <script src="js/bgm.js?v=3.6"></script>
+  <script src="js/aaa-fx.js?v=3.6"></script>
+  <script src="js/op-player.js?v=3.6"></script>
+  <script src="js/fx3d.js?v=3.6"></script>
+  <script src="js/evidence3d.js?v=3.6"></script>
+  <script src="js/sql-engine.js?v=3.6"></script>
+  <script src="js/story-cases.js?v=3.6"></script>
+  <script src="js/random-cases.js?v=3.6"></script>
+  <script src="js/storage.js?v=3.6"></script>
+  <script src="js/app.js?v=3.6"></script>
 </body>
 </html>

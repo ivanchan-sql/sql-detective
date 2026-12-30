@@ -1,0 +1,9 @@
+# Keep teaching materials, past papers, and raw real-life photos local only (never push to public GitHub)
+materials/
+images/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/

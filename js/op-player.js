@@ -1,11 +1,12 @@
 /**
  * ============================================================
- * 《慈幼 SQL 偵探》完整 1 分鐘 TV 動漫片頭動畫 (OP) 演出引擎 v3.5
+ * 《慈幼 SQL 偵探》完整 1 分鐘 TV 動漫片頭動畫 (OP) 演出引擎 v3.6
  * ============================================================
- * 逐句精聽逐秒核對 assets/audio/OP_V1.mp3，改用 audioEl.currentTime 即時逐格驅動卡拉 OK 掃金！
- * - 零漂移：掃金位置 100% 鎖死人聲毫秒時間，暫停／繼續／拖進度條永遠對準嗰隻字！
- * - 電結他前奏：暗藍 414 創科角＋綠色滾動 SQL 程式碼＋「414 創科角解封中」
- * - 同圖跨鏡頭無縫滑鏡（零跳格！）
+ * - 電腦／橫屏：全畫面寬銀幕動漫 OP 體驗
+ * - 手機直屏（自動偵測，亦可按「📱 直屏／🖥️ 寬屏」一鍵預覽）：
+ *   專為直度手機設計嘅「動漫 PV 豎屏電影院模式」—— 100% 完整顯示全張 16:9 原畫唔裁走任何角色，
+ *   配合環境模糊光暈背景、頂部 SQL 霓虹字卡、底部零遮擋卡拉 OK 掃金字幕！
+ * - 逐句精聽逐秒核對 assets/audio/OP_V1.mp3，由 audioEl.currentTime 即時逐格驅動卡拉 OK 掃金！
  */
 
 window.GameOP = (function () {
@@ -23,11 +24,11 @@ window.GameOP = (function () {
   let lastShotIdx = -1;
   let lastBgSrc = "";
   let controlsBound = false;
+  let layoutOverride = null; // null = auto detect phone portrait; "portrait" | "landscape"
 
   // 14-shot frame-accurate storyboard verified directly against OP_V1.mp3 vocal cues
   const SHOTS = [
     {
-      // 00:00.0 – 00:07.5: Electric Guitar Intro (NO vocals — dark 414 + Matrix GREEN SQL code)
       t0: 0.0, t1: 7.5,
       bg: "assets/scenes/scene_414.jpg",
       cam: "intro-dark",
@@ -43,7 +44,6 @@ window.GameOP = (function () {
       matrixGreen: true,
     },
     {
-      // 00:07.5 – 00:14.1: Full Band Rock Drop (still instrumental until 00:14.1!)
       t0: 7.5, t1: 14.1,
       bg: "assets/op/op_01_overpass.jpg",
       cam: "hero-slash",
@@ -57,7 +57,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:14.1 – 00:20.0: 「放學鐘聲響起 天橋下暗湧浮現」 (sings 14.1 -> 18.6, breather until 20.0!)
       t0: 14.1, t1: 20.0,
       bg: "assets/op/op_01_overpass.jpg",
       cam: "hero-slash",
@@ -71,7 +70,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:20.0 – 00:26.0: 「414 創科角 數據庫藏住秘密嘅昨天」 (sings 20.0 -> 25.5)
       t0: 20.0, t1: 26.0,
       bg: "assets/op/op_02_414_holo.jpg",
       cam: "zoom-in",
@@ -85,7 +83,6 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
-      // 00:26.0 – 00:30.2: 「燒賣唔見晒 字條撕開兩邊」 (sings 26.1 -> 30.1)
       t0: 26.0, t1: 30.2,
       bg: "assets/op/op_03_evidence_shadow.jpg",
       cam: "zoom-out",
@@ -99,7 +96,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:30.2 – 00:37.1: 「邊個喺背後偷改分數 唔好諗住瞞天過海——」 (sings 30.2 -> 36.8)
       t0: 30.2, t1: 37.1,
       bg: "assets/op/op_04_suspects_slash.jpg",
       cam: "pan-left",
@@ -114,7 +110,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:37.1 – 00:40.6: 「SELECT！搵出真相 絕對唔會逃避」 (sings 37.1 -> 40.4)
       t0: 37.1, t1: 40.6,
       bg: "assets/op/op_05_chorus_rush.jpg",
       cam: "chorus-impact",
@@ -130,7 +125,6 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
-      // 00:40.6 – 00:43.8: 「WHERE！鎖定每條線索 捉住所有痕跡」 (sings 40.6 -> 43.6)
       t0: 40.6, t1: 43.8,
       bg: "assets/op/op_02_414_holo.jpg",
       cam: "chorus-impact",
@@ -146,7 +140,6 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
-      // 00:43.8 – 00:46.8: 「GROUP BY 拆穿大話 ORDER BY 排清秘密」 (sings 43.8 -> 46.6)
       t0: 43.8, t1: 46.8,
       bg: "assets/op/op_04_suspects_slash.jpg",
       cam: "zoom-in",
@@ -162,7 +155,6 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
-      // 00:46.8 – 00:50.1: 「跟住 Ivan Sir 同 Miu Wa 拍檔出擊」 (sings 46.8 -> 49.9)
       t0: 46.8, t1: 50.1,
       bg: "assets/op/op_05_chorus_rush.jpg",
       cam: "chorus-impact",
@@ -177,7 +169,6 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
-      // 00:50.1 – 00:53.4: 「慈幼神探齊集——」 (sings 50.1 -> 53.2)
       t0: 50.1, t1: 53.4,
       bg: "assets/op/op_06_allcast_poster.jpg",
       cam: "zoom-out",
@@ -191,7 +182,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:53.4 – 00:55.0: 「真相只有一個！！」 (sings 53.4 -> 54.9)
       t0: 53.4, t1: 55.0,
       bg: "assets/scenes/scene_canteen.jpg",
       cam: "conan-flash",
@@ -206,7 +196,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:55.0 – 00:58.6: 「兇手就係你！！」 (sings 55.0 -> 57.9)
       t0: 55.0, t1: 58.6,
       bg: "assets/scenes/scene_414.jpg",
       cam: "conan-flash",
@@ -221,7 +210,6 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
-      // 00:58.6 – End: 「仲捉你唔到！！」 (sings 58.6 -> 60.2)
       t0: 58.6, t1: 99.0,
       bg: "assets/op/op_06_allcast_poster.jpg",
       cam: "finale",
@@ -237,6 +225,25 @@ window.GameOP = (function () {
       codeRain: false,
     },
   ];
+
+  function isPortraitMode() {
+    if (layoutOverride === "portrait") return true;
+    if (layoutOverride === "landscape") return false;
+    return window.innerHeight > window.innerWidth * 1.05;
+  }
+
+  function applyLayoutMode() {
+    const overlay = document.getElementById("opOverlay");
+    const btnMode = document.getElementById("btnOpLayoutMode");
+    const portrait = isPortraitMode();
+    if (overlay) overlay.classList.toggle("is-portrait", portrait);
+    if (btnMode) btnMode.textContent = portrait ? "🖥️ 寬屏" : "📱 直屏";
+    updatePlayPauseBtn();
+    if (playing && lastShotIdx >= 0 && SHOTS[lastShotIdx]) {
+      lastBgSrc = "";
+      renderShot(SHOTS[lastShotIdx], pausedElapsed);
+    }
+  }
 
   function preloadOPArt() {
     const urls = [...new Set(SHOTS.map((s) => s.bg))];
@@ -263,14 +270,15 @@ window.GameOP = (function () {
   function updatePlayPauseBtn() {
     const btn = document.getElementById("btnOpPlayPause");
     const hint = document.getElementById("opAudioHint");
+    const portrait = isPortraitMode();
     if (btn) btn.textContent = paused ? "▶ 繼續" : "⏸ 暫停";
     if (hint && playing) {
       if (paused) {
-        hint.textContent = "⏸ 已暫停播放（點擊「▶ 繼續」或按空白鍵恢復）";
+        hint.textContent = portrait ? "⏸ 已暫停" : "⏸ 已暫停播放（點擊「▶ 繼續」或按空白鍵恢復）";
       } else if (!usingFallbackBgm) {
-        hint.textContent = "🎤 熱血播放中：慈幼 SQL 偵探廣東話 OP (OP_V1.mp3)";
+        hint.textContent = portrait ? "🎤 廣東話 OP（手機直屏版）" : "🎤 熱血播放中：慈幼 SQL 偵探廣東話 OP (OP_V1.mp3)";
       } else {
-        hint.textContent = "🎹 預覽模式（改播內置熱血配樂）";
+        hint.textContent = portrait ? "🎹 OP 預覽" : "🎹 預覽模式（改播內置熱血配樂）";
       }
     }
   }
@@ -288,6 +296,10 @@ window.GameOP = (function () {
 
   function renderShot(shot, elapsed) {
     const bgEl = document.getElementById("opBgImg");
+    const ambEl = document.getElementById("opBgAmbient");
+    const stageBox = document.getElementById("opStageBox");
+    const stageBadge = document.getElementById("opStageBadge");
+    const portraitHeader = document.getElementById("opPortraitHeader");
     const stageEl = document.getElementById("opOverlay");
     const speedEl = document.getElementById("opSpeedlines");
     const flashEl = document.getElementById("opFlashLayer");
@@ -297,18 +309,41 @@ window.GameOP = (function () {
     const charsWrap = document.getElementById("opCharsWrap");
     const rainEl = document.getElementById("opCodeRain");
     const finaleEl = document.getElementById("opLogoBanner");
+    const portrait = isPortraitMode();
 
     if (shot.flash && flashEl && !paused) {
       triggerAnim(flashEl, "flash-go");
     }
 
-    const sameBgSeamless = shot.keepBgMotion && lastBgSrc === shot.bg;
+    // In portrait mode, if this shot is a Conan Cut-In, display the full 16:9 Cut-In art directly inside the cinema box!
+    let stageArtSrc = shot.bg;
+    let cutinSrc = "";
+    if (shot.cutinId) {
+      const cObj = ((window.GAME_CONFIG && window.GAME_CONFIG.accuseCutins) || []).find((x) => x.id === shot.cutinId);
+      cutinSrc = (cObj && (cObj.artPath || cObj.image)) || "assets/characters/char_ivansir.jpg";
+      if (portrait) {
+        stageArtSrc = cutinSrc;
+      }
+    }
+
+    const sameBgSeamless = shot.keepBgMotion && lastBgSrc === stageArtSrc;
     if (!sameBgSeamless) {
       bgEl.className = "op-bg";
-      bgEl.src = shot.bg;
+      bgEl.src = stageArtSrc;
+      if (ambEl) ambEl.src = stageArtSrc;
       void bgEl.offsetWidth;
-      bgEl.className = `op-bg cam-${shot.cam}${shot.fullFrame ? " full-art" : ""}`;
-      lastBgSrc = shot.bg;
+      const useFullClarity = shot.fullFrame || (portrait && Boolean(shot.cutinId));
+      bgEl.className = `op-bg cam-${shot.cam}${useFullClarity ? " full-art" : ""}`;
+      lastBgSrc = stageArtSrc;
+    }
+
+    if (stageBox) stageBox.style.display = "block";
+    if (stageBadge) {
+      stageBadge.textContent = shot.cutinId
+        ? `⚡ ${shot.kicker}`
+        : shot.bigKeyword
+          ? `SQL CHORUS • ${shot.bigKeyword}`
+          : "SALESIAN SQL DETECTIVE • 16:9 PV";
     }
 
     stageEl.classList.toggle("is-conan-flash", shot.cam === "conan-flash");
@@ -318,7 +353,6 @@ window.GameOP = (function () {
     kickerEl.textContent = shot.kicker;
     subEl.textContent = shot.sub;
 
-    // Frame-accurate audio-locked karaoke span (0 drift, 0 muddy shadow!)
     lyricEl.className = "op-lyric";
     if (shot.bottomTitle) {
       lyricEl.style.display = "block";
@@ -340,24 +374,32 @@ window.GameOP = (function () {
     finaleEl.style.display = shot.logoFinale ? "block" : "none";
     finaleEl.className = shot.logoFinale ? "op-logo-banner finale" : "op-logo-banner";
 
-    let html = "";
+    // Route overlays cleanly: in Portrait mode, put intro slate & SQL keyword ABOVE the 16:9 cinema strip so they NEVER cover the art!
+    let topHeaderHtml = "";
+    let centerHtml = "";
+
     if (shot.introSlate) {
-      html += `
+      const slateMarkup = `
         <div class="op-intro-slate">
           <div class="op-intro-slate-badge">${shot.introSlate.badge}</div>
           <h3>${shot.introSlate.title}</h3>
         </div>`;
-    }
-    if (shot.bigKeyword) {
-      html += `<div class="op-sql-burst">${shot.bigKeyword}</div>`;
-    }
-    if (shot.cutinId) {
-      const cObj = ((window.GAME_CONFIG && window.GAME_CONFIG.accuseCutins) || []).find((x) => x.id === shot.cutinId);
-      const src = (cObj && (cObj.artPath || cObj.image)) || "assets/characters/char_ivansir.jpg";
-      html += `<div class="op-cutin-hero"><img src="${src}" alt="動漫切鏡" /></div>`;
+      if (portrait) topHeaderHtml += slateMarkup;
+      else centerHtml += slateMarkup;
     }
 
-    charsWrap.innerHTML = html;
+    if (shot.bigKeyword) {
+      const kwMarkup = `<div class="op-sql-burst">${shot.bigKeyword}</div>`;
+      if (portrait) topHeaderHtml += kwMarkup;
+      else centerHtml += kwMarkup;
+    }
+
+    if (cutinSrc && !portrait) {
+      centerHtml += `<div class="op-cutin-hero"><img src="${cutinSrc}" alt="動漫切鏡" /></div>`;
+    }
+
+    if (portraitHeader) portraitHeader.innerHTML = topHeaderHtml;
+    charsWrap.innerHTML = centerHtml;
   }
 
   function syncFrameToTime(elapsed) {
@@ -414,6 +456,15 @@ window.GameOP = (function () {
       });
     }
 
+    const btnMode = document.getElementById("btnOpLayoutMode");
+    if (btnMode) {
+      btnMode.addEventListener("click", (e) => {
+        e.stopPropagation();
+        layoutOverride = isPortraitMode() ? "landscape" : "portrait";
+        applyLayoutMode();
+      });
+    }
+
     const track = document.querySelector(".op-progress-track");
     if (track) {
       track.title = "點擊跳播任意片頭位置（暫停時亦可逐格預覽）";
@@ -433,6 +484,10 @@ window.GameOP = (function () {
         syncFrameToTime(targetSec);
       });
     }
+
+    window.addEventListener("resize", () => {
+      if (playing && layoutOverride === null) applyLayoutMode();
+    });
 
     document.addEventListener("keydown", (e) => {
       if (!playing) return;
@@ -461,10 +516,12 @@ window.GameOP = (function () {
     pausedElapsed = 0;
     lastShotIdx = -1;
     lastBgSrc = "";
+    layoutOverride = null; // Reset to automatic screen detection on each launch
     totalDuration = DEFAULT_DURATION;
     overlay.classList.add("show");
     overlay.classList.remove("is-paused");
-    updatePlayPauseBtn();
+    applyLayoutMode();
+
     document.getElementById("opProgressFill").style.width = "0%";
     document.getElementById("opTimeLabel").textContent = `00:00 / ${formatTime(totalDuration)}`;
     document.getElementById("opAudioHint").textContent = "🎵 載入廣東話熱血 OP 主題曲...";
@@ -472,7 +529,7 @@ window.GameOP = (function () {
     lastShotIdx = 0;
     renderShot(SHOTS[0], 0);
 
-    audioEl = new Audio("assets/audio/OP_V1.mp3?v=3.5");
+    audioEl = new Audio("assets/audio/OP_V1.mp3?v=3.6");
     audioEl.volume = 0.9;
     let audioStarted = false;
 
@@ -556,7 +613,7 @@ window.GameOP = (function () {
     }
     usingFallbackBgm = false;
     const overlay = document.getElementById("opOverlay");
-    if (overlay) overlay.classList.remove("show", "is-conan-flash", "is-chorus", "is-paused");
+    if (overlay) overlay.classList.remove("show", "is-conan-flash", "is-chorus", "is-paused", "is-portrait");
     const speedEl = document.getElementById("opSpeedlines");
     if (speedEl) speedEl.classList.remove("active");
   }
