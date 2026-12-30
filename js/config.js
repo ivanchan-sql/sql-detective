@@ -13,7 +13,7 @@ window.GAME_CONFIG = {
     englishName: "Salesian English School",
     gameTitle: "慈幼 SQL 偵探",
     subtitle: "F.3 數據庫破案實戰",
-    version: "Ver 3.6", // 遊戲版本號（改呢度會自動同步去標題頁、頂欄同老師模式！）
+    version: "Ver 3.7", // 遊戲版本號（改呢度會自動同步去標題頁、頂欄同老師模式！）
     teacherPin: "414", // 老師模式密碼（預設 414 創科角，老師可隨時更改）
     rooms: {
       room414: "414 創科角",

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=3.6" />
+  <link rel="stylesheet" href="css/style.css?v=3.7" />
 </head>
 <body>
   <!-- Slim Game HUD Bar -->
@@ -801,68 +801,68 @@
     </div>
   </div>
 
-  <!-- 61-Second Full TV-Size 2.5D Anime Opening (OP) Overlay (Desktop Widescreen + Mobile Vertical PV) -->
+  <!-- 61-Second Full TV-Size 2.5D Anime Opening (OP) Overlay (Full-Bleed PC + Full-Screen Vertical Pan Mobile PV) -->
   <div class="op-overlay" id="opOverlay">
-    <img class="op-bg-ambient" id="opBgAmbient" src="assets/scenes/scene_frontgate.jpg" alt="" />
-    <div class="op-speedlines" id="opSpeedlines"></div>
-    <div class="op-flash-layer" id="opFlashLayer"></div>
-    <div class="op-code-rain" id="opCodeRain">
-      <div class="op-code-scroll">
-        <div>&gt; CONNECTING SALESIAN_414_DB ... [OK]</div>
-        <div>&gt; DECRYPTING CASE_FILES (F.3 ICT MYSTERY)...</div>
-        <div>SELECT Name, Zone FROM Room414_Log WHERE Action = 'Take_USB';</div>
-        <div>SELECT DISTINCT Class FROM Gate_Access WHERE CardCode LIKE '%414%';</div>
-        <div>SELECT Class, SUM(Amount) FROM Campus_Spend GROUP BY Class HAVING SUM(Amount) &gt; 250 ORDER BY SUM(Amount) DESC;</div>
-        <div>SELECT Name, MAX(Score), AVG(Score) FROM ICT_Scores WHERE Club IN ('ICT', 'Robotics') AND Hour &gt;= 16;</div>
-        <div>&gt; SCANNING CANTEEN_RECEIPT_TABLE ... [ANOMALY DETECTED]</div>
-        <div>SELECT SuspectID, Name FROM Students WHERE Alibi = 'FALSE' ORDER BY SuspectID ASC;</div>
-        <div>&gt; 414 INNOVATION CORNER ARCHIVE UNLOCKED [STATUS: READY]</div>
-        <div>SELECT Name, Zone FROM Room414_Log WHERE Action = 'Take_USB';</div>
-        <div>SELECT DISTINCT Class FROM Gate_Access WHERE CardCode LIKE '%414%';</div>
-        <div>SELECT Class, SUM(Amount) FROM Campus_Spend GROUP BY Class HAVING SUM(Amount) &gt; 250 ORDER BY SUM(Amount) DESC;</div>
+    <div class="op-viewport" id="opViewport">
+      <img class="op-bg" id="opBgImg" src="assets/scenes/scene_frontgate.jpg" alt="片頭動畫" />
+      <div class="op-speedlines" id="opSpeedlines"></div>
+      <div class="op-code-rain" id="opCodeRain">
+        <div class="op-code-scroll">
+          <div>[SYSTEM] &gt; CONNECTING SALESIAN_414_DATABASE ... [OK]</div>
+          <div>[DECRYPT] &gt; LOADING F.3 ICT MYSTERY ARCHIVES ... 100%</div>
+          <div>SELECT Name, Zone FROM Room414_Log WHERE Action = 'Take_USB';</div>
+          <div>SELECT DISTINCT Class, Room FROM Gate_Access WHERE CardCode LIKE '%414%';</div>
+          <div>SELECT Class, SUM(Amount) FROM Campus_Spend GROUP BY Class HAVING SUM(Amount) &gt; 250 ORDER BY SUM(Amount) DESC;</div>
+          <div>SELECT Name, MAX(Score), AVG(Score) FROM ICT_Scores WHERE Club IN ('ICT', 'Robotics') AND Hour &gt;= 16;</div>
+          <div>[ALERT] &gt; SCANNING CANTEEN_SIUMAI_RECEIPT ... [ANOMALY DETECTED!]</div>
+          <div>SELECT SuspectID, Name, Class FROM Students WHERE Alibi = 'FALSE' ORDER BY SuspectID ASC;</div>
+          <div>SELECT Name, COUNT(*) AS Visits FROM Lab_Log WHERE Time BETWEEN '16:00' AND '18:00' GROUP BY Name;</div>
+          <div>[READY] &gt; 414 INNOVATION CORNER CASE FILES UNLOCKED!</div>
+          <div>SELECT Name, Zone FROM Room414_Log WHERE Action = 'Take_USB';</div>
+          <div>SELECT DISTINCT Class, Room FROM Gate_Access WHERE CardCode LIKE '%414%';</div>
+          <div>SELECT Class, SUM(Amount) FROM Campus_Spend GROUP BY Class HAVING SUM(Amount) &gt; 250 ORDER BY SUM(Amount) DESC;</div>
+          <div>SELECT Name, MAX(Score), AVG(Score) FROM ICT_Scores WHERE Club IN ('ICT', 'Robotics') AND Hour &gt;= 16;</div>
+          <div>SELECT SuspectID, Name, Class FROM Students WHERE Alibi = 'FALSE' ORDER BY SuspectID ASC;</div>
+        </div>
       </div>
-    </div>
-    <div class="op-top-bar">
-      <span class="tag-chip tag-gold" id="opAudioHint">🎵 載入廣東話主題曲...</span>
-      <div class="op-top-actions">
-        <span id="opTimeLabel" style="font-family:Consolas,monospace;font-size:0.82rem;color:#cbd5e1;">00:00 / 01:01</span>
-        <button class="btn btn-ghost btn-sm" id="btnOpLayoutMode" title="切換手機直屏／電腦寬屏 OP 預覽">📱 直屏</button>
-        <button class="btn btn-cyan btn-sm" id="btnOpPlayPause">⏸ 暫停</button>
-        <button class="btn btn-gold btn-sm" id="btnOpSkip">略過 ⏭</button>
+      <div class="op-flash-layer" id="opFlashLayer"></div>
+      <div class="op-top-bar">
+        <span class="tag-chip tag-gold" id="opAudioHint">🎵 載入廣東話主題曲...</span>
+        <div class="op-top-actions">
+          <span id="opTimeLabel" style="font-family:Consolas,monospace;font-size:0.82rem;color:#cbd5e1;">00:00 / 01:01</span>
+          <button class="btn btn-ghost btn-sm" id="btnOpLayoutMode" title="切換手機直屏／電腦寬屏 OP 預覽">📱 直屏</button>
+          <button class="btn btn-cyan btn-sm" id="btnOpPlayPause">⏸ 暫停</button>
+          <button class="btn btn-gold btn-sm" id="btnOpSkip">略過 ⏭</button>
+        </div>
       </div>
-    </div>
-    <div class="op-center">
-      <div class="op-logo-banner" id="opLogoBanner" style="display:none;">
-        <h2>慈幼 SQL 偵探</h2>
+      <div class="op-center">
+        <div class="op-logo-banner" id="opLogoBanner" style="display:none;">
+          <h2>慈幼 SQL 偵探</h2>
+        </div>
+        <div class="op-chars-wrap" id="opCharsWrap"></div>
       </div>
-      <div class="op-portrait-header" id="opPortraitHeader"></div>
-      <div class="op-stage-box" id="opStageBox">
-        <img class="op-bg" id="opBgImg" src="assets/scenes/scene_frontgate.jpg" alt="片頭動畫" />
-        <div class="op-stage-badge" id="opStageBadge">SALESIAN SQL DETECTIVE • OP</div>
+      <div class="op-bottom-bar">
+        <div class="op-kicker" id="opKicker">SALESIAN ENGLISH SCHOOL</div>
+        <div class="op-lyric" id="opLyric">放學鐘聲響起　天橋下暗湧浮現</div>
+        <div class="op-sub" id="opSub">慈幼英文學校 • F.3 數據庫破案實戰</div>
+        <div class="op-progress-track"><div class="op-progress-fill" id="opProgressFill"></div></div>
       </div>
-      <div class="op-chars-wrap" id="opCharsWrap"></div>
-    </div>
-    <div class="op-bottom-bar">
-      <div class="op-kicker" id="opKicker">SALESIAN ENGLISH SCHOOL</div>
-      <div class="op-lyric" id="opLyric">放學鐘聲響起　天橋下暗湧浮現</div>
-      <div class="op-sub" id="opSub">慈幼英文學校 • F.3 數據庫破案實戰</div>
-      <div class="op-progress-track"><div class="op-progress-fill" id="opProgressFill"></div></div>
     </div>
   </div>
 
   <!-- Scripts -->
-  <script src="js/three.min.js?v=3.6"></script>
-  <script src="js/config.js?v=3.6"></script>
-  <script src="js/sfx.js?v=3.6"></script>
-  <script src="js/bgm.js?v=3.6"></script>
-  <script src="js/aaa-fx.js?v=3.6"></script>
-  <script src="js/op-player.js?v=3.6"></script>
-  <script src="js/fx3d.js?v=3.6"></script>
-  <script src="js/evidence3d.js?v=3.6"></script>
-  <script src="js/sql-engine.js?v=3.6"></script>
-  <script src="js/story-cases.js?v=3.6"></script>
-  <script src="js/random-cases.js?v=3.6"></script>
-  <script src="js/storage.js?v=3.6"></script>
-  <script src="js/app.js?v=3.6"></script>
+  <script src="js/three.min.js?v=3.7"></script>
+  <script src="js/config.js?v=3.7"></script>
+  <script src="js/sfx.js?v=3.7"></script>
+  <script src="js/bgm.js?v=3.7"></script>
+  <script src="js/aaa-fx.js?v=3.7"></script>
+  <script src="js/op-player.js?v=3.7"></script>
+  <script src="js/fx3d.js?v=3.7"></script>
+  <script src="js/evidence3d.js?v=3.7"></script>
+  <script src="js/sql-engine.js?v=3.7"></script>
+  <script src="js/story-cases.js?v=3.7"></script>
+  <script src="js/random-cases.js?v=3.7"></script>
+  <script src="js/storage.js?v=3.7"></script>
+  <script src="js/app.js?v=3.7"></script>
 </body>
 </html>

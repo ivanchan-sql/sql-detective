@@ -1,12 +1,12 @@
 /**
  * ============================================================
- * 《慈幼 SQL 偵探》完整 1 分鐘 TV 動漫片頭動畫 (OP) 演出引擎 v3.6
+ * 《慈幼 SQL 偵探》完整 1 分鐘 TV 動漫片頭動畫 (OP) 演出引擎 v3.7
  * ============================================================
- * - 電腦／橫屏：全畫面寬銀幕動漫 OP 體驗
- * - 手機直屏（自動偵測，亦可按「📱 直屏／🖥️ 寬屏」一鍵預覽）：
- *   專為直度手機設計嘅「動漫 PV 豎屏電影院模式」—— 100% 完整顯示全張 16:9 原畫唔裁走任何角色，
- *   配合環境模糊光暈背景、頂部 SQL 霓虹字卡、底部零遮擋卡拉 OK 掃金字幕！
- * - 逐句精聽逐秒核對 assets/audio/OP_V1.mp3，由 audioEl.currentTime 即時逐格驅動卡拉 OK 掃金！
+ * - 電腦 16:10 / 16:9：全屏沉浸綠色 SQL 滾動前奏 ＋ 6 張寬銀幕電影原畫 ＋ 3 張高亮柯南切鏡！
+ * - 手機直屏（自動啟用；電腦亦可按「📱 直屏」以擬真手機框預覽）：
+ *   100% 滿屏直度動漫 PV 運鏡（零縮細黑邊！）—— 每張大圖度身訂造橫向平滑搖鏡，
+ *   順滑掃過 Ivan Sir → Miu Wa、黑影 → 燒賣 → USB、以及全屏特寫橫掃全部 6 位嫌疑人！
+ * - 逐句鎖死 audioEl.currentTime 毫秒驅動卡拉 OK 掃金字幕！
  */
 
 window.GameOP = (function () {
@@ -24,14 +24,16 @@ window.GameOP = (function () {
   let lastShotIdx = -1;
   let lastBgSrc = "";
   let controlsBound = false;
-  let layoutOverride = null; // null = auto detect phone portrait; "portrait" | "landscape"
+  let layoutOverride = null; // null = auto; "portrait" | "landscape"
 
-  // 14-shot frame-accurate storyboard verified directly against OP_V1.mp3 vocal cues
+  // 14-shot frame-accurate storyboard with BOTH PC widescreen cam AND bespoke Mobile Vertical Pan choreography (`pCam`)!
   const SHOTS = [
     {
+      // 00:00.0 – 00:07.5: Full-screen Matrix GREEN SQL terminal code on BOTH PC and Mobile!
       t0: 0.0, t1: 7.5,
       bg: "assets/scenes/scene_414.jpg",
       cam: "intro-dark",
+      pCam: "intro-dark",
       isInstrumental: true,
       introSlate: {
         badge: "SALESIAN ENGLISH SCHOOL • F.3 ICT",
@@ -44,9 +46,11 @@ window.GameOP = (function () {
       matrixGreen: true,
     },
     {
+      // 00:07.5 – 00:14.1: Full Band Rock Drop — PC widescreen glide / Mobile full-height pan Ivan Sir -> Miu Wa!
       t0: 7.5, t1: 14.1,
       bg: "assets/op/op_01_overpass.jpg",
       cam: "hero-slash",
+      pCam: "p-pan-overpass",
       fullFrame: true,
       flash: true,
       isInstrumental: true,
@@ -57,9 +61,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:14.1 – 00:20.0: Vocals start smoothly on the SAME continuing camera glide (ZERO jump!)
       t0: 14.1, t1: 20.0,
       bg: "assets/op/op_01_overpass.jpg",
       cam: "hero-slash",
+      pCam: "p-pan-overpass",
       fullFrame: true,
       keepBgMotion: true,
       kicker: "SCENE 01 • SALESIAN OVERPASS",
@@ -70,9 +76,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:20.0 – 00:26.0: 414 Holographic SQL Star Map (Mobile pans Ivan Sir -> glowing SQL -> Miu Wa!)
       t0: 20.0, t1: 26.0,
       bg: "assets/op/op_02_414_holo.jpg",
       cam: "zoom-in",
+      pCam: "p-pan-414",
       fullFrame: true,
       flash: true,
       kicker: "SCENE 02 • 414 INNOVATION CORNER",
@@ -83,9 +91,11 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
+      // 00:26.0 – 00:30.2: Evidence & Conan Shadow (Mobile pans Shadow -> Siu Mai -> UV Note -> Gold USB!)
       t0: 26.0, t1: 30.2,
       bg: "assets/op/op_03_evidence_shadow.jpg",
       cam: "zoom-out",
+      pCam: "p-pan-evidence",
       fullFrame: true,
       flash: true,
       kicker: "EVIDENCE FILE • 現場關鍵證物與黑影",
@@ -96,9 +106,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:30.2 – 00:37.1: Six Suspects Slash (Mobile sweeps full-height close-up across ALL 6 students left -> right!)
       t0: 30.2, t1: 37.1,
       bg: "assets/op/op_04_suspects_slash.jpg",
       cam: "pan-left",
+      pCam: "p-pan-suspects",
       fullFrame: true,
       flash: true,
       speedlines: true,
@@ -110,9 +122,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:37.1 – 00:40.6: CHORUS SELECT! (Mobile sweeps Ivan Sir -> flying Miu Wa!)
       t0: 37.1, t1: 40.6,
       bg: "assets/op/op_05_chorus_rush.jpg",
       cam: "chorus-impact",
+      pCam: "p-pan-chorus",
       fullFrame: true,
       flash: true,
       speedlines: true,
@@ -125,9 +139,11 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
+      // 00:40.6 – 00:43.8: CHORUS WHERE!
       t0: 40.6, t1: 43.8,
       bg: "assets/op/op_02_414_holo.jpg",
       cam: "chorus-impact",
+      pCam: "p-pan-414",
       fullFrame: true,
       flash: true,
       speedlines: true,
@@ -140,9 +156,11 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
+      // 00:43.8 – 00:46.8: CHORUS GROUP BY / ORDER BY (Mobile reverse high-speed sweep across 6 suspects!)
       t0: 43.8, t1: 46.8,
       bg: "assets/op/op_04_suspects_slash.jpg",
       cam: "zoom-in",
+      pCam: "p-pan-suspects-fast",
       fullFrame: true,
       flash: true,
       speedlines: true,
@@ -155,9 +173,11 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
+      // 00:46.8 – 00:50.1: Ivan Sir & Miu Wa duo rush!
       t0: 46.8, t1: 50.1,
       bg: "assets/op/op_05_chorus_rush.jpg",
       cam: "chorus-impact",
+      pCam: "p-pan-chorus",
       fullFrame: true,
       flash: true,
       speedlines: true,
@@ -169,9 +189,11 @@ window.GameOP = (function () {
       codeRain: true,
     },
     {
+      // 00:50.1 – 00:53.4: All-Cast Poster Climax (Mobile sweeps across all 8 cast members!)
       t0: 50.1, t1: 53.4,
       bg: "assets/op/op_06_allcast_poster.jpg",
       cam: "zoom-out",
+      pCam: "p-pan-allcast",
       fullFrame: true,
       flash: true,
       kicker: "SALESIAN SQL DETECTIVES",
@@ -182,9 +204,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:53.4 – 00:55.0: Conan Cut-In 1: Miu Wa (100% BRIGHT on BOTH PC & Mobile!)
       t0: 53.4, t1: 55.0,
       bg: "assets/scenes/scene_canteen.jpg",
       cam: "conan-flash",
+      pCam: "conan-flash",
       flash: true,
       speedlines: true,
       kicker: "貓偵探 MIU WA",
@@ -196,9 +220,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:55.0 – 00:58.6: Conan Cut-In 2: Ivan Sir (100% BRIGHT on BOTH PC & Mobile!)
       t0: 55.0, t1: 58.6,
       bg: "assets/scenes/scene_414.jpg",
       cam: "conan-flash",
+      pCam: "conan-flash",
       flash: true,
       speedlines: true,
       kicker: "IVAN SIR (SLIM 版)",
@@ -210,9 +236,11 @@ window.GameOP = (function () {
       codeRain: false,
     },
     {
+      // 00:58.6 – End: Conan Cut-In 3: Duo + Finale Logo (100% BRIGHT on BOTH PC & Mobile!)
       t0: 58.6, t1: 99.0,
       bg: "assets/op/op_06_allcast_poster.jpg",
       cam: "finale",
+      pCam: "p-pan-finale",
       fullFrame: true,
       flash: true,
       kicker: "慈幼 SQL 偵探 • F.3 數據庫破案實戰",
@@ -226,17 +254,25 @@ window.GameOP = (function () {
     },
   ];
 
+  function isNaturalPortrait() {
+    return window.innerHeight > window.innerWidth * 1.05;
+  }
+
   function isPortraitMode() {
     if (layoutOverride === "portrait") return true;
     if (layoutOverride === "landscape") return false;
-    return window.innerHeight > window.innerWidth * 1.05;
+    return isNaturalPortrait();
   }
 
   function applyLayoutMode() {
     const overlay = document.getElementById("opOverlay");
     const btnMode = document.getElementById("btnOpLayoutMode");
     const portrait = isPortraitMode();
-    if (overlay) overlay.classList.toggle("is-portrait", portrait);
+    const phoneSim = portrait && !isNaturalPortrait();
+    if (overlay) {
+      overlay.classList.toggle("is-portrait", portrait);
+      overlay.classList.toggle("is-phone-sim", phoneSim);
+    }
     if (btnMode) btnMode.textContent = portrait ? "🖥️ 寬屏" : "📱 直屏";
     updatePlayPauseBtn();
     if (playing && lastShotIdx >= 0 && SHOTS[lastShotIdx]) {
@@ -247,6 +283,9 @@ window.GameOP = (function () {
 
   function preloadOPArt() {
     const urls = [...new Set(SHOTS.map((s) => s.bg))];
+    ((window.GAME_CONFIG && window.GAME_CONFIG.accuseCutins) || []).forEach((c) => {
+      if (c.artPath) urls.push(c.artPath);
+    });
     urls.forEach((u) => {
       const img = new Image();
       img.src = u;
@@ -276,7 +315,7 @@ window.GameOP = (function () {
       if (paused) {
         hint.textContent = portrait ? "⏸ 已暫停" : "⏸ 已暫停播放（點擊「▶ 繼續」或按空白鍵恢復）";
       } else if (!usingFallbackBgm) {
-        hint.textContent = portrait ? "🎤 廣東話 OP（手機直屏版）" : "🎤 熱血播放中：慈幼 SQL 偵探廣東話 OP (OP_V1.mp3)";
+        hint.textContent = portrait ? "🎤 廣東話 OP（全屏直度運鏡版）" : "🎤 熱血播放中：慈幼 SQL 偵探廣東話 OP (OP_V1.mp3)";
       } else {
         hint.textContent = portrait ? "🎹 OP 預覽" : "🎹 預覽模式（改播內置熱血配樂）";
       }
@@ -296,10 +335,6 @@ window.GameOP = (function () {
 
   function renderShot(shot, elapsed) {
     const bgEl = document.getElementById("opBgImg");
-    const ambEl = document.getElementById("opBgAmbient");
-    const stageBox = document.getElementById("opStageBox");
-    const stageBadge = document.getElementById("opStageBadge");
-    const portraitHeader = document.getElementById("opPortraitHeader");
     const stageEl = document.getElementById("opOverlay");
     const speedEl = document.getElementById("opSpeedlines");
     const flashEl = document.getElementById("opFlashLayer");
@@ -315,35 +350,15 @@ window.GameOP = (function () {
       triggerAnim(flashEl, "flash-go");
     }
 
-    // In portrait mode, if this shot is a Conan Cut-In, display the full 16:9 Cut-In art directly inside the cinema box!
-    let stageArtSrc = shot.bg;
-    let cutinSrc = "";
-    if (shot.cutinId) {
-      const cObj = ((window.GAME_CONFIG && window.GAME_CONFIG.accuseCutins) || []).find((x) => x.id === shot.cutinId);
-      cutinSrc = (cObj && (cObj.artPath || cObj.image)) || "assets/characters/char_ivansir.jpg";
-      if (portrait) {
-        stageArtSrc = cutinSrc;
-      }
-    }
-
-    const sameBgSeamless = shot.keepBgMotion && lastBgSrc === stageArtSrc;
+    const sameBgSeamless = shot.keepBgMotion && lastBgSrc === shot.bg;
     if (!sameBgSeamless) {
       bgEl.className = "op-bg";
-      bgEl.src = stageArtSrc;
-      if (ambEl) ambEl.src = stageArtSrc;
+      bgEl.src = shot.bg;
       void bgEl.offsetWidth;
-      const useFullClarity = shot.fullFrame || (portrait && Boolean(shot.cutinId));
-      bgEl.className = `op-bg cam-${shot.cam}${useFullClarity ? " full-art" : ""}`;
-      lastBgSrc = stageArtSrc;
-    }
-
-    if (stageBox) stageBox.style.display = "block";
-    if (stageBadge) {
-      stageBadge.textContent = shot.cutinId
-        ? `⚡ ${shot.kicker}`
-        : shot.bigKeyword
-          ? `SQL CHORUS • ${shot.bigKeyword}`
-          : "SALESIAN SQL DETECTIVE • 16:9 PV";
+      const activeCam = portrait && shot.pCam ? shot.pCam : `cam-${shot.cam}`;
+      const camClass = activeCam.startsWith("p-") ? activeCam : `cam-${shot.cam}`;
+      bgEl.className = `op-bg ${camClass}${shot.fullFrame ? " full-art" : ""}`;
+      lastBgSrc = shot.bg;
     }
 
     stageEl.classList.toggle("is-conan-flash", shot.cam === "conan-flash");
@@ -368,38 +383,31 @@ window.GameOP = (function () {
       lyricEl.style.display = "none";
     }
 
+    // Full-screen immersive Matrix Green SQL code on BOTH PC and Mobile during intro!
     rainEl.classList.toggle("matrix-green", Boolean(shot.matrixGreen));
-    rainEl.style.opacity = shot.codeRain ? (shot.matrixGreen ? "0.62" : shot.fullFrame ? "0.22" : "0.38") : "0";
+    rainEl.style.opacity = shot.codeRain ? (shot.matrixGreen ? "0.86" : shot.fullFrame ? "0.24" : "0.42") : "0";
 
     finaleEl.style.display = shot.logoFinale ? "block" : "none";
     finaleEl.className = shot.logoFinale ? "op-logo-banner finale" : "op-logo-banner";
 
-    // Route overlays cleanly: in Portrait mode, put intro slate & SQL keyword ABOVE the 16:9 cinema strip so they NEVER cover the art!
-    let topHeaderHtml = "";
-    let centerHtml = "";
-
+    let html = "";
     if (shot.introSlate) {
-      const slateMarkup = `
+      html += `
         <div class="op-intro-slate">
           <div class="op-intro-slate-badge">${shot.introSlate.badge}</div>
           <h3>${shot.introSlate.title}</h3>
         </div>`;
-      if (portrait) topHeaderHtml += slateMarkup;
-      else centerHtml += slateMarkup;
     }
-
     if (shot.bigKeyword) {
-      const kwMarkup = `<div class="op-sql-burst">${shot.bigKeyword}</div>`;
-      if (portrait) topHeaderHtml += kwMarkup;
-      else centerHtml += kwMarkup;
+      html += `<div class="op-sql-burst">${shot.bigKeyword}</div>`;
+    }
+    if (shot.cutinId) {
+      const cObj = ((window.GAME_CONFIG && window.GAME_CONFIG.accuseCutins) || []).find((x) => x.id === shot.cutinId);
+      const src = (cObj && (cObj.artPath || cObj.image)) || "assets/characters/char_ivansir.jpg";
+      html += `<div class="op-cutin-hero"><img src="${src}" alt="動漫切鏡" /></div>`;
     }
 
-    if (cutinSrc && !portrait) {
-      centerHtml += `<div class="op-cutin-hero"><img src="${cutinSrc}" alt="動漫切鏡" /></div>`;
-    }
-
-    if (portraitHeader) portraitHeader.innerHTML = topHeaderHtml;
-    charsWrap.innerHTML = centerHtml;
+    charsWrap.innerHTML = html;
   }
 
   function syncFrameToTime(elapsed) {
@@ -516,7 +524,7 @@ window.GameOP = (function () {
     pausedElapsed = 0;
     lastShotIdx = -1;
     lastBgSrc = "";
-    layoutOverride = null; // Reset to automatic screen detection on each launch
+    layoutOverride = null;
     totalDuration = DEFAULT_DURATION;
     overlay.classList.add("show");
     overlay.classList.remove("is-paused");
@@ -529,7 +537,7 @@ window.GameOP = (function () {
     lastShotIdx = 0;
     renderShot(SHOTS[0], 0);
 
-    audioEl = new Audio("assets/audio/OP_V1.mp3?v=3.6");
+    audioEl = new Audio("assets/audio/OP_V1.mp3?v=3.7");
     audioEl.volume = 0.9;
     let audioStarted = false;
 
@@ -613,7 +621,7 @@ window.GameOP = (function () {
     }
     usingFallbackBgm = false;
     const overlay = document.getElementById("opOverlay");
-    if (overlay) overlay.classList.remove("show", "is-conan-flash", "is-chorus", "is-paused", "is-portrait");
+    if (overlay) overlay.classList.remove("show", "is-conan-flash", "is-chorus", "is-paused", "is-portrait", "is-phone-sim");
     const speedEl = document.getElementById("opSpeedlines");
     if (speedEl) speedEl.classList.remove("active");
   }

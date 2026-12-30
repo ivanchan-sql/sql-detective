@@ -2130,32 +2130,30 @@ body.theme-paper .miuwa-bar.err { color: #991b1b; }
   animation-play-state: paused !important;
 }
 
-/* Ambient blurred backdrop (used in Vertical Mobile Portrait PV mode) */
-.op-bg-ambient {
-  display: none;
-  position: absolute;
-  inset: 0;
+/* Inner full-screen viewport (expands 100% on PC & real phones; becomes a sleek 9:19 phone frame when previewing portrait on PC!) */
+.op-viewport {
+  position: relative;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  filter: blur(22px) brightness(0.36) saturate(1.45);
-  transform: scale(1.18);
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* Desktop Landscape default: full-bleed widescreen stage */
-.op-stage-box {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
-  pointer-events: none;
+  background: #040812;
 }
 
-.op-stage-badge,
-.op-portrait-header {
-  display: none;
+.op-overlay.is-phone-sim {
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #0f1c38, #02050b 80%);
+}
+
+.op-overlay.is-phone-sim .op-viewport {
+  width: min(410px, 94vw);
+  height: min(94vh, 840px);
+  border-radius: 30px;
+  border: 3px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(56, 189, 248, 0.25);
 }
 
 .op-top-actions {
@@ -2165,141 +2163,125 @@ body.theme-paper .miuwa-bar.err { color: #991b1b; }
   flex-wrap: wrap;
 }
 
-/* ===== Dedicated Vertical Phone Anime PV Mode (auto on portrait phones, or toggleable on PC!) ===== */
-.op-overlay.is-portrait .op-bg-ambient {
-  display: block;
+/* ===== TRUE FULL-SCREEN VERTICAL PHONE ANIME PV CHOREOGRAPHY =====
+ * Zero tiny 16:9 letterbox! Every shot fills 100% vertical height and uses bespoke
+ * cinematic horizontal camera pans across Ivan Sir, Miu Wa, and all 6 students!
+ */
+.op-overlay.is-portrait .op-bg {
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+/* Per-shot custom vertical-phone anime pan choreography */
+.op-overlay.is-portrait .op-bg.p-pan-overpass {
+  animation: opVertOverpass 12.8s ease-in-out forwards;
+}
+@keyframes opVertOverpass {
+  0%   { object-position: 42% 28%; transform: scale(1.04); }
+  45%  { object-position: 58% 30%; transform: scale(1.08); }
+  100% { object-position: 84% 38%; transform: scale(1.06); }
+}
+
+.op-overlay.is-portrait .op-bg.p-pan-414 {
+  animation: opVert414 6.2s ease-in-out forwards;
+}
+@keyframes opVert414 {
+  0%   { object-position: 24% 38%; transform: scale(1.04); }
+  100% { object-position: 74% 46%; transform: scale(1.08); }
+}
+
+.op-overlay.is-portrait .op-bg.p-pan-evidence {
+  animation: opVertEvidence 4.5s ease-in-out forwards;
+}
+@keyframes opVertEvidence {
+  0%   { object-position: 18% 42%; transform: scale(1.05); }
+  55%  { object-position: 48% 58%; transform: scale(1.08); }
+  100% { object-position: 74% 62%; transform: scale(1.06); }
+}
+
+/* Dramatic anime sweep across ALL 6 students left-to-right in big vertical close-up! */
+.op-overlay.is-portrait .op-bg.p-pan-suspects {
+  animation: opVertSuspects 6.8s linear forwards;
+}
+@keyframes opVertSuspects {
+  0%   { object-position: 2% 26%; transform: scale(1.02); }
+  100% { object-position: 98% 26%; transform: scale(1.02); }
+}
+
+.op-overlay.is-portrait .op-bg.p-pan-suspects-fast {
+  animation: opVertSuspectsFast 3.2s linear forwards;
+}
+@keyframes opVertSuspectsFast {
+  0%   { object-position: 96% 26%; transform: scale(1.04); }
+  100% { object-position: 4% 26%; transform: scale(1.04); }
+}
+
+.op-overlay.is-portrait .op-bg.p-pan-chorus {
+  animation: opVertChorus 3.6s ease-out forwards;
+}
+@keyframes opVertChorus {
+  0%   { object-position: 26% 32%; transform: scale(1.08); }
+  100% { object-position: 76% 42%; transform: scale(1.03); }
+}
+
+.op-overlay.is-portrait .op-bg.p-pan-allcast {
+  animation: opVertAllCast 3.5s ease-in-out forwards;
+}
+@keyframes opVertAllCast {
+  0%   { object-position: 12% 30%; transform: scale(1.02); }
+  55%  { object-position: 88% 30%; transform: scale(1.02); }
+  100% { object-position: 52% 34%; transform: scale(1.05); }
+}
+
+.op-overlay.is-portrait .op-bg.p-pan-finale {
+  animation: opVertFinale 4.2s ease-out forwards;
+}
+@keyframes opVertFinale {
+  0%   { object-position: 50% 34%; transform: scale(1.1); }
+  100% { object-position: 50% 34%; transform: scale(1.02); }
 }
 
 .op-overlay.is-portrait .op-top-bar {
-  padding: 12px 14px 6px;
+  padding: 12px 12px 6px;
   gap: 6px;
 }
 
 .op-overlay.is-portrait #opAudioHint {
   font-size: 0.7rem;
-  padding: 3px 8px;
-  max-width: 100%;
-}
-
-.op-overlay.is-portrait .op-center {
-  justify-content: center;
-  gap: 12px;
-  padding: 6px 12px;
-}
-
-.op-overlay.is-portrait .op-portrait-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  z-index: 6;
-  min-height: 44px;
-  justify-content: flex-end;
-}
-
-.op-overlay.is-portrait .op-stage-box {
-  position: relative;
-  inset: auto;
-  z-index: 5;
-  width: min(94vw, 440px);
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-  border: 2.5px solid var(--gold);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.32);
-  background: #050a14;
-  flex-shrink: 0;
-}
-
-.op-overlay.is-portrait.is-chorus .op-stage-box,
-.op-overlay.is-portrait.is-conan-flash .op-stage-box {
-  border-color: var(--cyan);
-  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.85), 0 0 38px rgba(56, 189, 248, 0.65);
-}
-
-.op-overlay.is-portrait .op-stage-badge {
-  display: block;
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  z-index: 4;
-  font-family: Consolas, monospace;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  color: rgba(254, 240, 138, 0.92);
-  background: rgba(6, 11, 22, 0.72);
-  border: 1px solid rgba(245, 184, 65, 0.45);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-/* Inside the 16:9 mobile cinema strip: gentle zoom ONLY (1.0 -> 1.05) so ZERO faces/edges ever crop! */
-.op-overlay.is-portrait .op-bg {
-  object-fit: cover;
-  object-position: center;
-}
-
-.op-overlay.is-portrait .op-bg.cam-zoom-in,
-.op-overlay.is-portrait .op-bg.cam-zoom-out,
-.op-overlay.is-portrait .op-bg.cam-pan-right,
-.op-overlay.is-portrait .op-bg.cam-pan-left,
-.op-overlay.is-portrait .op-bg.cam-hero-slash,
-.op-overlay.is-portrait .op-bg.cam-chorus-impact,
-.op-overlay.is-portrait .op-bg.cam-finale {
-  animation: opPortraitBreath 8s ease-out forwards;
-}
-
-@keyframes opPortraitBreath {
-  from { transform: scale(1.0); }
-  to { transform: scale(1.05); }
-}
-
-/* Hide extra desktop chars container in portrait unless needed; Conan cut-in renders right inside the 16:9 frame! */
-.op-overlay.is-portrait .op-chars-wrap {
-  min-height: 0;
-  gap: 8px;
+  padding: 3px 9px;
 }
 
 .op-overlay.is-portrait .op-sql-burst {
-  font-size: clamp(1.3rem, 6.2vw, 2.0rem);
-  padding: 4px 16px;
+  font-size: clamp(1.5rem, 7vw, 2.3rem);
+  padding: 5px 18px;
   letter-spacing: 3px;
 }
 
 .op-overlay.is-portrait .op-intro-slate h3 {
-  font-size: clamp(1.15rem, 5.2vw, 1.55rem);
-  letter-spacing: 3px;
-}
-
-.op-overlay.is-portrait .op-intro-slate-badge {
-  font-size: 0.7rem;
-  letter-spacing: 2px;
-  margin-bottom: 6px;
-}
-
-.op-overlay.is-portrait .op-logo-banner {
-  padding: 6px 20px;
-  margin-bottom: 2px;
-}
-
-.op-overlay.is-portrait .op-logo-banner h2 {
   font-size: clamp(1.25rem, 5.5vw, 1.7rem);
   letter-spacing: 3px;
 }
 
+.op-overlay.is-portrait .op-cutin-hero img {
+  width: min(92%, 380px);
+  max-height: 240px;
+  border-radius: 16px;
+  border: 4px solid var(--gold-bright);
+  box-shadow: 0 0 42px rgba(56, 189, 248, 0.9), 0 12px 32px rgba(0, 0, 0, 0.85);
+}
+
 .op-overlay.is-portrait .op-bottom-bar {
-  padding: 12px 16px 22px;
-  background: linear-gradient(0deg, rgba(4, 8, 18, 0.94) 55%, transparent 100%);
+  padding: 20px 14px 20px;
+  background: linear-gradient(0deg, rgba(4, 8, 18, 0.95) 45%, transparent 100%);
 }
 
 .op-overlay.is-portrait .op-lyric {
-  font-size: clamp(1.08rem, 4.6vw, 1.48rem);
+  font-size: clamp(1.12rem, 4.8vw, 1.52rem);
   line-height: 1.4;
 }
 
 .op-overlay.is-portrait .op-lyric.title-reveal {
-  font-size: clamp(1.5rem, 6.8vw, 2.15rem);
+  font-size: clamp(1.55rem, 7vw, 2.2rem);
   letter-spacing: 4px;
 }
 
@@ -2312,16 +2294,10 @@ body.theme-paper .miuwa-bar.err { color: #991b1b; }
   height: 10px;
 }
 
-.op-overlay.is-portrait .op-cutin-hero img {
-  width: min(94vw, 440px);
-  max-height: none;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-}
-
 .op-bg {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2512,24 +2488,31 @@ body.theme-paper .miuwa-bar.err { color: #991b1b; }
 .op-code-rain {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   font-family: Consolas, "Courier New", monospace;
-  font-size: 0.95rem;
+  font-size: clamp(0.88rem, 1.3vw, 1.12rem);
   font-weight: 900;
   color: #38bdf8;
-  line-height: 2.1;
-  padding: 20px 28px;
+  line-height: 2.05;
+  padding: 24px 32px;
   overflow: hidden;
   opacity: 0;
   transition: opacity 0.4s ease;
   text-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
 }
 
-/* Matrix-style live scrolling GREEN SQL terminal code during electric-guitar intro! */
+/* Matrix-style live scrolling GREEN SQL terminal code during electric-guitar intro (PC & Mobile!) */
 .op-code-rain.matrix-green {
   color: #4ade80;
-  text-shadow: 0 0 12px rgba(34, 197, 94, 0.9), 0 0 24px rgba(16, 185, 129, 0.45);
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.95), 0 0 26px rgba(16, 185, 129, 0.55);
 }
 
 .op-code-scroll {
