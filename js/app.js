@@ -54,6 +54,9 @@
   let timeAttackTimer = null;
   let timeAttackCombo = 0;
   let pendingBreakdownData = null;
+  let storyTourMode = false; // Hidden VIP Guest/Family Story Tour Mode (?mode=story) — students never see it!
+  let usedAutoTour = false;
+  let endingCgTimers = [];
 
   // ===== Initialization =====
   function init() {
@@ -213,6 +216,7 @@
         <div class="floor-rooms">
           ${renderBtn("story-1")}
           ${renderBtn("story-4")}
+          ${renderBtn("story-6")}
         </div>
       </div>
       <div class="campus-floor">
@@ -284,18 +288,33 @@
     const randomSolved = state.randomHistory.length;
     const startBtn = document.getElementById("btnTitleStory");
     startBtn.textContent =
-      storySolved > 0 ? `▶ 繼續查案（已完成 ${storySolved}/${window.STORY_CASES.length} 案）` : "▶ 開始查案（主線 5 案）";
+      storySolved > 0 ? `▶ 繼續查案（已完成 ${storySolved}/${window.STORY_CASES.length} 案）` : `▶ 開始查案（主線＋番外 ${window.STORY_CASES.length} 案）`;
 
     const footer = document.getElementById("titleFooterStat");
     if (state.onboarded) {
-      footer.textContent = `探員：${state.profile.name} (${state.profile.className}) ｜ 主線 ${storySolved}/5 ｜ 隨機懸案 ${randomSolved} 宗 ｜ 徽章 ${state.badges.length}/${cfg.badges.length}`;
+      footer.textContent = `探員：${state.profile.name} (${state.profile.className}) ｜ 故事 ${storySolved}/${window.STORY_CASES.length} ｜ 隨機懸案 ${randomSolved} 宗 ｜ 徽章 ${state.badges.length}/${cfg.badges.length}`;
     } else {
       footer.textContent = "點擊「開始查案」領取慈幼見習探員證 • 進度自動儲存";
     }
   }
 
+  function syncStoryTourUi() {
+    const hudPill = document.getElementById("hudStoryTourPill");
+    const autoBtn = document.getElementById("btnMiuwaAutoSql");
+    const teacherBtn = document.getElementById("btnTeacherStoryTour");
+    if (hudPill) hudPill.style.display = storyTourMode ? "inline-flex" : "none";
+    if (autoBtn) autoBtn.style.display = storyTourMode ? "inline-flex" : "none";
+    if (teacherBtn) teacherBtn.textContent = storyTourMode ? "🐱 關閉親友觀光模式" : "🐱 開啟親友觀光模式";
+  }
+
   function requireOnboardingThen(targetView) {
-    if (state.onboarded) {
+    if (state.onboarded || storyTourMode) {
+      if (storyTourMode && !state.onboarded) {
+        state.profile.name = "親友嘉賓";
+        state.profile.className = "VIP";
+        state.onboarded = true;
+        renderHudAndTitle();
+      }
       switchView(targetView);
       return;
     }
@@ -371,6 +390,7 @@
     foundHotspots = new Set();
     hotspotsBonusClaimed = false;
     usedHint = false;
+    usedAutoTour = false;
     hintStep = 0;
     usedHandTyped = state.preferredMode === "code";
     usedCustomSeed = !!isCustomSeed;
@@ -443,7 +463,7 @@
     if (!currentCase) return;
     const list = document.getElementById("testimonyList");
     const customT = currentCase.testimonies || {};
-    list.innerHTML = cfg.students
+    list.innerHTML = getCaseSuspects(currentCase)
       .map((st) => {
         const quote =
           customT[st.id] ||
@@ -492,7 +512,7 @@
       stage.classList.add("shake");
     }
 
-    // Super Robot Wars Dual-Portrait Mode (Left: Ivan Sir, Right: Miu Wa)
+    // Super Robot Wars Dual-Portrait Mode (Left: Ivan Sir, Right: Miu Wa OR Special Guest e.g. YiuYiu!)
     const leftSlot = document.getElementById("vnSlotLeft");
     const rightSlot = document.getElementById("vnSlotRight");
     const leftImg = document.getElementById("vnLeftImg");
@@ -501,13 +521,14 @@
     const rightMood = document.getElementById("vnRightMood");
 
     const isLeftSpeaking = line.speaker === "ivansir";
+    const rightSpeakerId = !isLeftSpeaking && cfg.mentors[line.speaker] ? line.speaker : "miuwa";
     leftSlot.classList.toggle("is-speaking", isLeftSpeaking);
     leftSlot.classList.toggle("is-dimmed", !isLeftSpeaking);
     rightSlot.classList.toggle("is-speaking", !isLeftSpeaking);
     rightSlot.classList.toggle("is-dimmed", isLeftSpeaking);
 
     setMentorPortrait(leftImg, "ivansir", isLeftSpeaking ? (line.mood || "normal") : "normal");
-    setMentorPortrait(rightImg, "miuwa", !isLeftSpeaking ? (line.mood || "normal") : "normal");
+    setMentorPortrait(rightImg, rightSpeakerId, !isLeftSpeaking ? (line.mood || "normal") : "normal");
 
     leftMood.className = "vn-mood-badge";
     rightMood.className = "vn-mood-badge";
@@ -624,7 +645,7 @@
   function initGuidedBuilderForCase(caseObj) {
     const tableName = Object.keys(caseObj.tables)[0];
     const cols = caseObj.tables[tableName].columns;
-    const numericCol = cols.find((c) => ["Amount", "Score", "Qty", "Price", "GramsUsed", "Cups", "DataMB", "PassCount", "DaysKept", "PowerUnits", "AccessLevel"].includes(c)) || cols[cols.length - 1];
+    const numericCol = cols.find((c) => ["Amount", "Score", "Qty", "Price", "GramsUsed", "Cups", "DataMB", "PassCount", "DaysKept", "PowerUnits", "AccessLevel", "TunaCans", "VisitHour"].includes(c)) || cols[cols.length - 1];
     const groupCandidate = cols.includes("Class") ? "Class" : cols[1] || cols[0];
 
     builderState = {
@@ -917,7 +938,13 @@
       window.GameSFX.queryOk();
       bar.className = "miuwa-bar ok";
       bar.style.display = "flex";
-      setMentorPortrait(barImg, "miuwa", res.rowCount === 0 ? "thinking" : "normal");
+      const miuwaMood =
+        res.rowCount === 0
+          ? "stare"
+          : res.usedDistinct && res.distinctRemoved > 0
+          ? "happy"
+          : "hacker";
+      setMentorPortrait(barImg, "miuwa", miuwaMood);
       if (res.rowCount === 0) {
         barText.textContent = "查詢成功但得 0 行記錄！檢查下篩選條件係咪太嚴格或者字眼唔同？";
       } else if (res.usedDistinct && res.distinctRemoved > 0) {
@@ -949,7 +976,7 @@
       window.GameSFX.error();
       bar.className = "miuwa-bar err";
       bar.style.display = "flex";
-      setMentorPortrait(barImg, "miuwa", "surprised");
+      setMentorPortrait(barImg, "miuwa", Math.random() < 0.5 ? "meme" : "sideeye");
       barText.textContent = `Miu Wa 除錯提示：${err.message}`;
     }
   }
@@ -966,9 +993,15 @@
     switchView("accuse");
   }
 
+  function getCaseSuspects(caseObj) {
+    const extras = (caseObj && caseObj.extraSuspects) || [];
+    return [...extras, ...cfg.students];
+  }
+
   function renderAccuseSuspects() {
     const grid = document.getElementById("accuseSuspectsGrid");
-    grid.innerHTML = cfg.students
+    const suspects = getCaseSuspects(currentCase);
+    grid.innerHTML = suspects
       .map(
         (st) => `
       <div class="suspect-card ${selectedSuspectId === st.id ? "selected" : ""}" data-suspect="${st.id}">
@@ -985,7 +1018,7 @@
         window.GameSFX.click();
         selectedSuspectId = card.dataset.suspect;
         document.getElementById("accuseErrBox").style.display = "none";
-        const st = cfg.students.find((s) => s.id === selectedSuspectId);
+        const st = suspects.find((s) => s.id === selectedSuspectId);
         if (st) {
           document.getElementById("selectedSuspectSpotlight").style.display = "block";
           document.getElementById("spotlightBio").textContent = `${st.name}（${st.englishName}，${st.className} ${st.club}）— ${st.trait}。${st.bio}`;
@@ -1016,7 +1049,7 @@
       return;
     }
 
-    const chosen = cfg.students.find((s) => s.id === selectedSuspectId);
+    const chosen = getCaseSuspects(currentCase).find((s) => s.id === selectedSuspectId);
     const isCorrect = selectedSuspectId === currentCase.culpritId;
     const cutin = document.getElementById("cutinOverlay");
     const artWrap = document.getElementById("cutinArtWrap");
@@ -1071,15 +1104,20 @@
 
       cutinTimer = setTimeout(finishCutin, 1900);
     } else {
-      // WRONG: Distinct Comic Warning Shake Effect — holds 2.8s (or tap to dismiss) so students can read!
+      // WRONG: Distinct Comic Warning Shake Effect with Scornful Eye-Roll (or Fist Warning if HP hits 0!)
       window.GameSFX.wrongGuess();
       cutin.classList.add("cutin-wrong", "show");
       img1.onerror = null;
-      img1.src = cfg.mentors.miuwa.avatar;
+      const willZeroHp = detectiveHp <= 1;
+      img1.src = willZeroHp
+        ? (cfg.mentors.miuwa.moods && cfg.mentors.miuwa.moods.fist) || cfg.mentors.miuwa.avatar
+        : (cfg.mentors.miuwa.moods && cfg.mentors.miuwa.moods.meme) || cfg.mentors.miuwa.avatar;
       img2.style.display = "none";
-      subEl.textContent = "ALIBI CONFIRMED • 唔對路呀喵！";
-      shoutEl.textContent = "💨 估錯咗呀！";
-      targetEl.textContent = chosen
+      subEl.textContent = willZeroHp ? "HP DEPLETED • 唔准再亂撞呀喵！" : "ALIBI CONFIRMED • 唔對路呀喵！";
+      shoutEl.textContent = willZeroHp ? "🥊 信譽清零啦喵！" : "💨 估錯咗呀！";
+      targetEl.textContent = willZeroHp
+        ? "唔准靠撞！返去 SQL 查詢結果核對清楚邊個真係講大話先再指證！（點擊繼續）"
+        : chosen
         ? `${chosen.name} 有不在場證明！再查真啲 SQL 證據啦！（點擊任意位置關閉）`
         : "再查真啲 SQL 證據啦！（點擊任意位置關閉）";
 
@@ -1106,24 +1144,32 @@
     if (queryCount <= currentCase.idealQueries && !usedHint && detectiveHp === 5) rank = "S";
     else if (queryCount <= currentCase.idealQueries + 2) rank = "A";
 
-    const culprit = cfg.students.find((s) => s.id === currentCase.culpritId);
-    const { xpGained, newBadges } = window.GameStorage.recordSolve(state, {
-      caseObj: currentCase,
-      rank,
-      queries: queryCount,
-      handTyped: usedHandTyped,
-      usedHint,
-      featuresUsed: Array.from(sessionFeatures),
-      lastSql: lastExecutedSql,
-      usedCustomSeed,
-      culpritDisplayName: culprit ? `${culprit.name} (${culprit.englishName})` : currentCase.culpritId,
-    });
+    const culprit = getCaseSuspects(currentCase).find((s) => s.id === currentCase.culpritId);
+    let xpGained = 0;
+    let newBadges = [];
+    if (usedAutoTour) {
+      rank = "TOUR";
+    } else {
+      const solved = window.GameStorage.recordSolve(state, {
+        caseObj: currentCase,
+        rank,
+        queries: queryCount,
+        handTyped: usedHandTyped,
+        usedHint,
+        featuresUsed: Array.from(sessionFeatures),
+        lastSql: lastExecutedSql,
+        usedCustomSeed,
+        culpritDisplayName: culprit ? `${culprit.name} (${culprit.englishName})` : currentCase.culpritId,
+      });
+      xpGained = solved.xpGained;
+      newBadges = solved.newBadges;
+    }
 
     renderHudAndTitle();
     pendingBreakdownData = { rank, xpGained, newBadges, culprit };
 
     // Open dramatic Culprit Breakdown Modal before final Victory Modal
-    document.getElementById("bdCulpritImg").src = culprit ? culprit.avatar : cfg.mentors.miuwa.avatar;
+    document.getElementById("bdCulpritImg").src = culprit ? (culprit.breakdownAvatar || culprit.avatar) : cfg.mentors.miuwa.avatar;
     document.getElementById("bdCulpritName").textContent = culprit ? `${culprit.name}（${culprit.englishName}）慌張反駁：` : "嫌疑人反駁：";
     document.getElementById("bdProtestLine").textContent =
       currentCase.breakdownLine || "「點……點可能？！我根本冇做過，你有咩決定性證據證明係我？！」";
@@ -1148,14 +1194,63 @@
   function showVictoryModal(rank, xpGained, newBadges, culprit) {
     const modal = document.getElementById("victoryModal");
     const circle = document.getElementById("modalRankCircle");
-    circle.textContent = rank;
-    circle.className = `rank-hero rank-${rank}`;
+    const isTour = rank === "TOUR";
+    circle.textContent = isTour ? "🐱" : rank;
+    circle.className = `rank-hero ${isTour ? "rank-A" : `rank-${rank}`}`;
 
-    document.getElementById("modalTitle").textContent =
-      rank === "S" ? "🌟 S 級神探・完美破案！" : rank === "A" ? "🎉 A 級探員・成功破案！" : "✅ CASE CLOSED！成功破案！";
-    document.getElementById("modalXpLine").textContent =
-      `獲得 +${xpGained} XP ｜ 查詢次數：${queryCount} 次${usedHandTyped ? " ｜ ⌨️ 手打加成" : ""}`;
+    document.getElementById("modalTitle").textContent = isTour
+      ? "🐱 親友觀光通關！欣賞完故事啦！"
+      : rank === "S"
+      ? "🌟 S 級神探・完美破案！"
+      : rank === "A"
+      ? "🎉 A 級探員・成功破案！"
+      : "✅ CASE CLOSED！成功破案！";
+    document.getElementById("modalXpLine").textContent = isTour
+      ? "親友觀光體驗模式（純欣賞劇情與 3D 證物・不計入學生分數與證書）"
+      : `獲得 +${xpGained} XP ｜ 查詢次數：${queryCount} 次${usedHandTyped ? " ｜ ⌨️ 手打加成" : ""}`;
     document.getElementById("modalCulpritImg").src = culprit ? culprit.avatar : cfg.mentors.miuwa.avatar;
+    const cgWrap = document.getElementById("modalEndingCgWrap");
+    const cgEl = document.getElementById("modalEndingCg");
+    const cgBar = document.getElementById("modalEndingCgBar");
+    const cgCap = document.getElementById("modalEndingCgCaption");
+    const cgReplay = document.getElementById("btnReplayEndingCg");
+
+    endingCgTimers.forEach((t) => clearTimeout(t));
+    endingCgTimers = [];
+
+    const playEndingSequence = (seq) => {
+      endingCgTimers.forEach((t) => clearTimeout(t));
+      endingCgTimers = [];
+      // Preload all frames smoothly
+      seq.forEach((frame) => { const im = new Image(); im.src = frame.src; });
+      seq.forEach((frame, idx) => {
+        const t = setTimeout(() => {
+          cgEl.src = frame.src;
+          if (cgCap) cgCap.textContent = frame.caption || "";
+          cgEl.style.transform = idx === seq.length - 1 ? "scale(1.03)" : "scale(1.015)";
+          setTimeout(() => { cgEl.style.transform = "scale(1)"; }, 220);
+          if (idx > 0 && window.GameSFX) window.GameSFX.evidence();
+        }, frame.delay || 0);
+        endingCgTimers.push(t);
+      });
+    };
+
+    if (cgWrap && cgEl) {
+      if (currentCase && Array.isArray(currentCase.endingCgSequence) && currentCase.endingCgSequence.length > 0) {
+        cgWrap.style.display = "block";
+        if (cgBar) cgBar.style.display = "flex";
+        playEndingSequence(currentCase.endingCgSequence);
+        cgEl.onclick = () => playEndingSequence(currentCase.endingCgSequence);
+        if (cgReplay) cgReplay.onclick = () => playEndingSequence(currentCase.endingCgSequence);
+      } else if (currentCase && currentCase.endingCg) {
+        cgWrap.style.display = "block";
+        if (cgBar) cgBar.style.display = "none";
+        cgEl.src = currentCase.endingCg;
+        cgEl.onclick = null;
+      } else {
+        cgWrap.style.display = "none";
+      }
+    }
     document.getElementById("modalEndingText").textContent = currentCase.endingText;
     document.getElementById("modalSampleSql").textContent = currentCase.sampleSolution;
 
@@ -1929,6 +2024,62 @@
       a.download = `慈幼SQL偵探榮譽證書_${state.profile.className}_${state.profile.name}.png`;
       a.click();
     });
+
+    // VIP Family/Colleague Story Tour Mode (?mode=story) — completely hidden on normal student URL!
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("mode") === "story" || window.location.hash.toLowerCase() === "#story") {
+      storyTourMode = true;
+    }
+    syncStoryTourUi();
+
+    const hudStoryPill = document.getElementById("hudStoryTourPill");
+    if (hudStoryPill) {
+      hudStoryPill.addEventListener("click", () => {
+        if (confirm("要退出「🐱 親友觀光模式」並返回正常中三 SQL 訓練模式嗎？")) {
+          storyTourMode = false;
+          syncStoryTourUi();
+        }
+      });
+    }
+
+    const btnAutoSql = document.getElementById("btnMiuwaAutoSql");
+    if (btnAutoSql) {
+      btnAutoSql.addEventListener("click", () => {
+        if (!currentCase) return;
+        usedAutoTour = true;
+        applyInputMode("code");
+        document.getElementById("sqlCodeInput").value = currentCase.sampleSolution;
+        runCurrentSql(currentCase.sampleSolution);
+        const barImg = document.getElementById("miuwaBarImg");
+        const barText = document.getElementById("miuwaBarText");
+        setMentorPortrait(barImg, "miuwa", "hacker");
+        barText.textContent = "🐱 親友觀光代查完成！呢句就係破案 SQL 證據——快啲撳左邊「👉 鎖定真兇 — 去指證！」睇大結局啦喵！（觀光模式不計 S 級／徽章）";
+      });
+    }
+
+    const btnTeacherTour = document.getElementById("btnTeacherStoryTour");
+    if (btnTeacherTour) {
+      btnTeacherTour.addEventListener("click", () => {
+        window.GameSFX.click();
+        storyTourMode = !storyTourMode;
+        syncStoryTourUi();
+      });
+    }
+
+    const btnCopyTour = document.getElementById("btnCopyStoryTourLink");
+    if (btnCopyTour) {
+      btnCopyTour.addEventListener("click", async () => {
+        const base = window.location.origin + window.location.pathname;
+        const link = `${base}?mode=story`;
+        try {
+          await navigator.clipboard.writeText(link);
+          btnCopyTour.textContent = "✅ 已複製親友觀光連結！";
+          setTimeout(() => { btnCopyTour.textContent = "📋 複製親友觀光連結 (?mode=story)"; }, 2200);
+        } catch {
+          window.prompt("複製以下親友觀光專用連結送畀細佬／朋友：", link);
+        }
+      });
+    }
   }
 
   function escapeHtml(s) {

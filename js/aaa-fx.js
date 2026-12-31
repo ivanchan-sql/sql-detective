@@ -126,6 +126,11 @@ window.GameAAA = (function () {
       { id: "fg_gate", x: 56, y: 84, label: "慈幼校門拍卡位", note: "所有同學出入正門都要拍學生智能卡，Gate_Access 數據表完整記低晒 CardCode 同 AccessLevel！" },
       { id: "fg_bus", x: 18, y: 76, label: "校門外雙層巴士", note: "🐱 彩蛋發現！朝早返學人潮好急，難怪有人唔小心跌咗備忘字條喺天橋口！" },
     ],
+    maryrock: [
+      { id: "mr_grotto", x: 74, y: 46, label: "聖母岩光環燈", note: "夜晚嘅慈幼聖母岩寧靜莊嚴，附近庭園光線柔和，好適合靜心整理線索！" },
+      { id: "mr_steps", x: 26, y: 82, label: "石階小徑", note: "石階旁邊留低咗幾片新鮮落葉同可疑腳印，似乎有人放學後行過呢度。" },
+      { id: "mr_vines", x: 56, y: 20, label: "垂落花藤", note: "🐱 彩蛋發現！花藤下面竟然藏住張貓咪腳印備忘紙，Miu Wa 夜晚都鍾意嚟呢度散步喵！" },
+    ],
   };
 
   // ===== 5. SQL Skill Constellation Nodes =====

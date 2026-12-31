@@ -169,7 +169,8 @@ window.GameStorage = (function () {
     if (rank === "S") unlock("s_rank");
     if (handTyped) unlock("hand_typed");
     if (!usedHint) unlock("no_hint");
-    if (Object.keys(state.storyProgress).length >= window.STORY_CASES.length) unlock("story_master");
+    const coreLessonsDone = ["story-1", "story-2", "story-3", "story-4", "story-5"].every((id) => Boolean(state.storyProgress[id]));
+    if (coreLessonsDone) unlock("story_master");
     if (state.randomHistory.length >= 3) unlock("random_3");
     if (caseObj.isRandom && caseObj.difficulty >= 4) unlock("random_lv4");
     if ((featuresUsed || []).includes("GROUP BY")) unlock("group_pro");

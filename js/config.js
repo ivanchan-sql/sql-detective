@@ -13,7 +13,7 @@ window.GAME_CONFIG = {
     englishName: "Salesian English School",
     gameTitle: "慈幼 SQL 偵探",
     subtitle: "F.3 數據庫破案實戰",
-    version: "Ver 3.7", // 遊戲版本號（改呢度會自動同步去標題頁、頂欄同老師模式！）
+    version: "Ver 4.0", // 遊戲版本號（改呢度會自動同步去標題頁、頂欄同老師模式！）
     teacherPin: "414", // 老師模式密碼（預設 414 創科角，老師可隨時更改）
     rooms: {
       room414: "414 創科角",
@@ -38,6 +38,11 @@ window.GAME_CONFIG = {
       name: "慈幼學校食物部",
       image: "assets/scenes/scene_canteen.jpg",
     },
+    maryrock: {
+      id: "maryrock",
+      name: "聖母岩 (Mary Rock)",
+      image: "assets/scenes/scene_maryrock.jpg",
+    },
   },
 
   // 導師與偵探助手（全套 3 款高清 Style A 表情差分：normal / surprised / thinking）
@@ -51,6 +56,10 @@ window.GAME_CONFIG = {
         normal: "assets/characters/char_ivansir.jpg",
         surprised: "assets/characters/char_ivansir_surprised.jpg",
         thinking: "assets/characters/char_ivansir_thinking.jpg",
+        vitasoy: "assets/characters/char_ivansir_vitasoy.jpg",
+        glint: "assets/characters/char_ivansir_glint.jpg",
+        sweat: "assets/characters/char_ivansir_sweat.jpg",
+        thumbsup: "assets/characters/char_ivansir_thumbsup.jpg",
       },
       bio: "414 創科角負責人（Slim 型仔版），著深藍長袖恤衫專門指導中三偵探用 SQL 找出真相。",
     },
@@ -63,8 +72,33 @@ window.GAME_CONFIG = {
         normal: "assets/characters/char_miuwa.jpg",
         surprised: "assets/characters/char_miuwa_surprised.jpg",
         thinking: "assets/characters/char_miuwa_thinking.jpg",
+        stare: "assets/characters/char_miuwa_stare.jpg",
+        sideeye: "assets/characters/char_miuwa_sideeye.jpg?v=2",
+        meme: "assets/characters/char_miuwa_meme.jpg?v=2",
+        hacker: "assets/characters/char_miuwa_hacker.jpg",
+        happy: "assets/characters/char_miuwa_happy.jpg",
+        piggy: "assets/characters/char_miuwa_piggy.jpg",
+        uncle: "assets/characters/char_miuwa_uncle.jpg",
+        fist: "assets/characters/char_miuwa_fist.jpg",
+        surrender: "assets/characters/char_miuwa_surrender.jpg",
+        seal: "assets/characters/char_miuwa_seal.jpg",
+        lancatch: "assets/characters/char_miuwa_lancatch.jpg",
+        wink: "assets/characters/char_miuwa_wink.jpg",
       },
-      bio: "眼神犀利嘅校園摺耳貓神探，最擅長捉 SQL 語法錯誤同埋搵小食部魚蛋。",
+      bio: "眼神犀利嘅校園摺耳貓神探，最擅長捉 SQL 語法錯誤、反白眼鄙視同埋搵小食部魚蛋。",
+    },
+    yiuyiu: {
+      id: "yiuyiu",
+      name: "Calvin",
+      title: "神秘瑜伽特工 • Miu Wa 真主人",
+      avatar: "assets/characters/char_yiuyiu.jpg",
+      moods: {
+        normal: "assets/characters/char_yiuyiu.jpg",
+        smirk: "assets/characters/char_yiuyiu_smirk.jpg",
+        yogacat: "assets/characters/char_yiuyiu_yogacat.jpg",
+        busted: "assets/characters/char_yiuyiu_busted.jpg",
+      },
+      bio: "Ivan Sir 嘅親細佬兼超型 Yoga 老師，亦係肥貓 Miu Wa 現實真正嘅鏟屎官主人！成日想捉肥貓返屋企做貓式瑜伽減肥。",
     },
   },
 
@@ -181,10 +215,11 @@ window.GAME_CONFIG = {
 
   evidence: {
     usb: { name: "金色神秘 USB", image: "assets/evidence/ev_usb.jpg" },
-    siumai: { name: "燒賣竹籤與收據", image: "assets/evidence/ev_siumai.svg" },
-    note: { name: "撕裂的暗號字條", image: "assets/evidence/ev_note.svg" },
-    lan: { name: "被拔出的 LAN 線", image: "assets/evidence/ev_lan.svg" },
-    tuna_ledger: { name: "豪華吞拿魚罐頭與核數賬本", image: "assets/evidence/ev_tuna.svg" },
+    siumai: { name: "燒賣竹籤與收據", image: "assets/evidence/ev_siumai.jpg" },
+    note: { name: "撕裂的暗號字條", image: "assets/evidence/ev_note.jpg" },
+    lan: { name: "被拔出的 LAN 線", image: "assets/evidence/ev_lan.jpg" },
+    tuna_ledger: { name: "豪華吞拿魚罐頭與核數賬本", image: "assets/evidence/ev_tuna.jpg" },
+    yoga_mat: { name: "神秘瑜伽墊與金罐頭誘餌", image: "assets/evidence/ev_yoga_mat.jpg" },
   },
 
   ranks: [

@@ -655,6 +655,132 @@ window.Evidence3D = (function () {
     };
   }
 
+  // 6. CASE 6: Rolled Teal Yoga Mat + Yellow Strap + Golden Tuna Bait Tin (Unrolls to reveal Yoga Pass!)
+  function buildYogaMatModel(payload) {
+    const group = new THREE.Group();
+
+    // Rolled teal yoga mat cylinder
+    const matBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.46, 2.5, 32),
+      new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.78, metalness: 0.05 })
+    );
+    matBody.rotation.z = Math.PI / 2;
+    matBody.position.set(-0.25, 0.05, 0);
+    group.add(matBody);
+
+    // Spiral end-cap detail on both ends
+    const spiralTex = makeTextTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#5eead4";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      for (let a = 0; a < Math.PI * 8; a += 0.12) {
+        const r = 6 + a * 4.2;
+        const x = w / 2 + Math.cos(a) * r;
+        const y = h / 2 + Math.sin(a) * r;
+        if (a === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+    const endMat = new THREE.MeshStandardMaterial({ map: spiralTex, roughness: 0.85 });
+    [-1.51, 1.01].forEach((x) => {
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(0.45, 28), endMat);
+      cap.position.set(x, 0.05, 0);
+      cap.rotation.y = x < 0 ? -Math.PI / 2 : Math.PI / 2;
+      group.add(cap);
+    });
+
+    // Signature bright yellow shoulder strap rings
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45, metalness: 0.15 });
+    const strap1 = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.055, 14, 36), strapMat);
+    strap1.rotation.y = Math.PI / 2;
+    strap1.position.set(-0.9, 0.05, 0);
+    group.add(strap1);
+
+    const strap2 = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.055, 14, 36), strapMat);
+    strap2.rotation.y = Math.PI / 2;
+    strap2.position.set(0.4, 0.05, 0);
+    group.add(strap2);
+
+    // Unrolled Flat Yoga Mat Pass (hidden inside until unrolled!)
+    const unrolledTex = makeTextTexture(512, 320, (ctx, w, h) => {
+      ctx.fillStyle = "#115e59";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      ctx.fillStyle = "#fef08a";
+      ctx.textAlign = "center";
+      ctx.font = "900 34px 'Noto Sans TC', sans-serif";
+      ctx.fillText("🧘 CALVIN-YOGA 貓咪減肥特訓班", w / 2, 76);
+      ctx.fillStyle = "#99f6e4";
+      ctx.font = "900 28px Consolas, monospace";
+      ctx.fillText("PASS: YOGA-414 / VIP OWNER", w / 2, 138);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px 'Noto Sans TC', sans-serif";
+      ctx.fillText("目標學員：Miu Wa（嚴重超重！）", w / 2, 198);
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "900 24px 'Noto Sans TC', sans-serif";
+      ctx.fillText("⚠️ 嚴禁再偷食小食部燒賣！", w / 2, 256);
+    });
+    const unrolledMat = new THREE.Mesh(
+      new THREE.BoxGeometry(2.7, 0.06, 1.65),
+      new THREE.MeshStandardMaterial({ map: unrolledTex, roughness: 0.7 })
+    );
+    unrolledMat.position.set(0, -0.58, 0.25);
+    unrolledMat.scale.set(1, 1, 0.01);
+    unrolledMat.visible = false;
+    group.add(unrolledMat);
+
+    // Gleaming 3D Golden Tuna Bait Can beside the mat
+    const tinCan = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.46, 0.42, 32),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.24 })
+    );
+    tinCan.position.set(1.58, -0.22, 0.25);
+    group.add(tinCan);
+
+    const tinLid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.44, 0.44, 0.04, 32),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.85, roughness: 0.18 })
+    );
+    tinLid.position.set(1.58, 0.01, 0.25);
+    group.add(tinLid);
+
+    let unrolled = false;
+    return {
+      group,
+      actions: [
+        {
+          id: "unroll_yoga",
+          label: "🧘 鬆開黃色肩帶展開瑜伽墊！",
+          onClick(btn, setDiscovery) {
+            unrolled = !unrolled;
+            unrolledMat.visible = unrolled;
+            btn.textContent = unrolled ? "🔁 捲返起張瑜伽墊" : "🧘 鬆開黃色肩帶展開瑜伽墊！";
+            setDiscovery(
+              unrolled
+                ? `🔎 展開瑜伽墊後，入面夾住張「CALVIN-YOGA 貓咪減肥特訓通行證（YOGA-414）」，仲寫住嚴禁 Miu Wa 再偷食燒賣！${payload.backClue || ""}`
+                : "瑜伽墊已重新捲好，按「展開瑜伽墊」檢查夾喺入面嘅神秘證件！"
+            );
+          },
+        },
+      ],
+      tick(dt) {
+        const targetZScale = unrolled ? 1 : 0.01;
+        unrolledMat.scale.z += (targetZScale - unrolledMat.scale.z) * Math.min(1, dt * 8);
+        const targetMatY = unrolled ? 0.65 : 0.05;
+        matBody.position.y += (targetMatY - matBody.position.y) * Math.min(1, dt * 7);
+        strap1.position.y = matBody.position.y;
+        strap2.position.y = matBody.position.y;
+        const targetLidY = unrolled ? 0.48 : 0.01;
+        tinLid.position.y += (targetLidY - tinLid.position.y) * Math.min(1, dt * 7);
+      },
+    };
+  }
+
   function buildTunaLedgerModel(payload) {
     const group = new THREE.Group();
 
@@ -888,6 +1014,7 @@ window.Evidence3D = (function () {
       else if (evidenceType === "note") built = buildNoteModel(payload);
       else if (evidenceType === "lan") built = buildLanModel(payload);
       else if (evidenceType === "tuna_ledger") built = buildTunaLedgerModel(payload);
+      else if (evidenceType === "yoga_mat") built = buildYogaMatModel(payload);
       else built = buildUsbModel(payload);
 
       viewer.rootGroup.add(built.group);
